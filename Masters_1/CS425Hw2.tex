@@ -1,0 +1,689 @@
+\documentclass[fleqn]{article}
+\usepackage{geometry}
+\usepackage{enumerate}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{multicol}
+\usepackage{blindtext}
+\usepackage{color}
+\usepackage[fontsize=14pt]{fontsize}
+\usepackage{lipsum}
+\usepackage{pgfplots}
+\usepackage{physics}
+\usepackage{mathtools}
+\usepackage[makeroom]{cancel}
+\usepackage{ulem}
+\usepackage{gensymb}
+\usepackage{graphicx}
+
+\graphicspath{ {../Images/} }
+\setlength{\columnsep}{1cm}
+\geometry{margin = 2cm, right = -0.5cm}
+\addtolength{\jot}{0.1cm}
+\def\columnseprulecolor{\color{blue}}
+\date{Fall 2024}
+
+\newcommand{\textoverline}[1]{$\overline{\mbox{#1}}$}
+
+\newcommand{\hp}{\hspace{1cm}}
+
+\newcommand{\const}{\textrm{const}}
+
+\newcommand{\del}{\partial}
+
+\newcommand{\pdif}[2]{ \frac{\partial #1}{ \partial #2} }
+
+\newcommand{\pderiv}[1]{ \frac{\partial}{ \partial #1} }
+
+\newcommand{\comment}[1]{}
+
+\newcommand{\equations} [1] {
+\begin{gather*}
+#1
+\end{gather*}
+}
+
+\newcommand{\twovec}[2]{ 
+\begin{pmatrix}
+#1 \\ 
+#2
+\end{pmatrix}
+}
+
+\newcommand{\kconst}{
+    \frac{1}{4 \pi \epsilon_0}
+}
+
+\pagenumbering{arabic}% Capital 'R': uppercase Roman numerals
+
+\fancyhf{} % clear existing header/footer entries
+% Place Page X of Y on the right-hand
+% side of the footer
+\fancyhead[R]{Page \thepage}
+
+\begin{document}
+
+    
+\pagestyle{fancy}
+\setlength{\hoffset}{-1.5cm}
+\setlength{\marginparwidth}{0pt}
+
+\section*{Aiden Sirotkine \hfill CS425 HW 2 (October 4th)}
+
+
+\section{}
+Walt Disney and Pokemon want to build a virtual theme park where young
+customers will all wear VR goggles and be connected via a Gnutella P2P system. At one
+point in time, the Gnutella topology is a perfectly balanced binary tree with N=2m-1
+processes (for a large m). All leaves are at the same level.
+
+\subsection{a.} 
+How many processes (apart from the sender) receive the query if a child of the
+root is the querying node, and the TTL=m-2?
+
+This problem can be split into 2 parts- All the leaves of the query node, and then 
+every other node (traversing down to the root and then back up another branch 
+of the tree).
+
+\subsection*{Traversing up}
+We can consider all the branches of the querying node as if the querying node 
+is the root of its own little subtree. Instead of being $m$ layers it is $m-1$ 
+layers, which requires $m-2$ steps to fully traverse from root to leaf. This means 
+this subtree is fully traversed, and an $n$ layered binary tree has $2^n-1$ total 
+nodes. This means the total number of nodes in the subtree is $2^{m-1}-1$. 
+This is 1 part of the problem. 
+
+\subsection*{Traversing Down to the Root and Back Up}
+Traversing to the root takes 1 step, and traversing up the other side of the binary 
+tree takes 1 more step. After this, the other half of the binary tree is 
+independent of the first half, so we can consider it as its own tree of side $m-1$.
+because we've used 2 traverses, we only have $m-4$ traverses left, which means 
+we can fully traverse only an $m-3$ sized tree. This gives us $2^{m-3}-1$ nodes. 
+
+\subsection*{I forgot about not including the sender}
+subtract 1
+
+\subsection*{Final Answer}
+\equations{
+    T_{original}
+    +
+    1_{root}
+    +
+    T_{other}
+    -
+    1_{sender}
+    =
+    2^{m-1}-1
+    +
+    2^{m-3}-1
+    =
+    4 * 2^{m-3} + 2^{m-3} - 2
+    \\
+    =
+    5 * 2^{m-3} - 2
+}
+
+for reference, the total number of nodes in the tree is $8 * 2^{m-3} - 1$. 
+
+\subsection{b.} 
+What is the minimum TTL required so that all processes receive a query, no
+matter who its sender is?
+
+The longest possible path in a binary tree is going from 1 leaf all the way 
+to the root to a leaf on the other side of the tree. It takes $m-1$ steps to 
+go to the root starting at a leaf, and $m-1$ steps to get to the other leaf starting 
+from the root. This means the minimum TTL for this path to receive a query on both 
+sides is $TTL = 2(m-1)$.
+
+\subsection{c.} 
+Now suppose that, in addition to the tree edges, every process is connected to
+its immediate left and right neighbors at the same tree level. These links are
+bidirectional and are present at every level. The links do not wrap around: the
+leftmost and rightmost processes at a level are not connected to each other. In this
+topology, what is the minimum TTL required for a query originating at the
+leftmost leaf to reach all processes?
+
+We recommend that you try to solve the question with small values of m first, and then
+generalize. We need answers to the above questions in terms of the variable m.
+
+for $m=2$, it only takes TTL=1 because all nodes are connected to all other nodes. 
+
+for $m=3$, it takes $TTL=3$ because it takes 3 steps to move laterally from 1 leaf 
+to the other. 
+
+For $m=4$, it takes 7 steps to traverse from 1 side of the tree to the other 
+laterally, but it only takes 5 if you move down from $m=4$ to $m=3$, then take 
+3 steps to move to the other side, and then go back up. 
+
+For all levels above $m=4$, it is fastest to backwards in the tree to the $m=3$ or 2
+level, and then back up to the root. 
+
+There are $2^{m-1}$ nodes in the $m$th level of a balanced binary tree. This means 
+it takes $2^{m-1} - 1$ steps to traverse it laterally. However, to go down and back 
+up, it takes half has many lateral movements, but you're adding 2 steps to 
+go down and up, so it's $2^{m-2} + 1$. you divide by 2 and add 2 give or take, so it 
+makes that that it's work for $m=2$, equal for $m=3$ and better for $m=4$.
+
+The minimum TTL for the longest path in the tree is the go from the leaf at 
+level $m$ down to $m=2$ and then over to the side 1 step, and then back up 
+to the leaf on the other side at level $m$. 
+\equations{
+    (m - 2)
+    +
+    1
+    +
+    (m - 2)
+    =
+    2m - 3 
+    =
+    2(m-1) - 1
+}
+
+This makes sense with my answer from b) because the only increase in speed during 
+the tree traversal is skipping the node at $m=1$, which saves a whole 1 step.
+
+
+
+
+
+
+\newpage 
+\section{}
+Three wealthy industrialists want to make a movie aboard a very unsafe spaceship
+called “Solargate” that travels to all 8 planets. Lo and behold, the different planets use
+BitTorrent! While working through an example, you find a case where a file has 7
+shards: A, B, C, D, E, F, G. The querying node (peer, leecher) is on a spacecraft,
+connected to all the planets directly. The planet servers at the 8 planets each have the
+following shards: Mercury (ACEG), Venus (DF), Earth (ABCDEFG), Mars(BCDEF),
+Jupiter (ABCDE), Saturn (ABCD), Uranus (ABC), Neptune (AB).
+
+\subsection*{a.} 
+Which shard will be fetched first?
+
+BitTorrent fetches shards by rarest first so that it is retrieved before the node 
+fails or leaves the P2P system. The rarest shard is $G$ with only 2 nodes, so that 
+will be retrieved first.
+
+\subsection*{b.} 
+Say we introduce a 9th renegade planet. Can you assign a set consisting of just
+one shard to this 9th planet that changes the first fetched shard by the spacecraft
+(ties broken by lower letter)?
+
+9th planet: G 
+\newline
+
+With this, there are now 3 Gs and 3 Fs, which means the F goes first because 
+it is the lower letter, which was the rule of the tiebreak. 
+
+\subsection*{c.} 
+Suppose the industrialists use a modified version of BitTorrent that always
+downloads the most common block first instead of the rarest block first. What is
+one problem this could cause?
+
+The reason that BitTorrent retrieved the rarest shard first is because there are 
+the least replicas of that information, and peers leave the system very quickly. 
+If we download only the most common blocks first, it is possible that all the peers 
+holding the rarest blocks leave the system before we are able to retrieve the 
+information.
+
+\subsection*{d.} 
+Suppose they design a modified version of BitTorrent where a file is not split into
+blocks and a peer downloads the entire file from a single peer. What is one
+problem this could cause compared with BitTorrent's block-based design
+
+Again, BitTorrent peers are assumed to have very small lifespans. If we try to 
+download a large file from a single peer, and it leaves the system before we are 
+finished downloading, there is nothing we can do to retrieve the information. Not 
+only that, but have all the information on a single peer means that there is no 
+redundancy of information. If that peer leaves, the information that it was holding 
+is now gone from the system forever. Also, downloading from a single peer means you 
+can't have parallel operations, which will slow everything down.
+
+
+\newpage 
+\section{}
+ You want to make a movie on US Presidential elections. You are putting together the
+movie's cast. To facilitate the search, you decide to use a Chord-like peer-to-peer system
+to connect the mobile phones of aspiring artists with each other. The Chord ring has m =
+12. Nodes with the following peer IDs (or node IDs) join the system: 1992, 1996, 2000,
+2004, 2008, 2012, 2016, 2020, 2024, 2028 (those are all years that the Presidential Elections
+are/will be held). Then, answer the following questions:
+
+\subsection{a.} 
+Show or list all finger table entries for node 2012.
+
+Finger tables are created using the node ID that is the closest ID at or above 
+the origin + $2^{n}$ mod $2^{m}$ for $n < m$. $2^{12} = 4096$.
+
+This means for origin 2012, we have the following
+
+$2012 + 2^{0} = 2013 \Rightarrow 2016$
+
+$2012 + 2^{1} = 2014 \Rightarrow 2016$
+
+$2012 + 2^{2} = 2016 \Rightarrow 2016$
+
+$2012 + 2^{3} = 2020 \Rightarrow 2020$
+
+$2012 + 2^{4} = 2028 \Rightarrow 2028$
+
+$2012 + 2^{5} = 2044 \Rightarrow 1992$
+
+$2012 + 2^{6} = 2076 \Rightarrow 1992$
+
+$2012 + 2^{7} = 2140 \Rightarrow 1992$
+
+$2012 + 2^{8} = 2268 \Rightarrow 1992$
+
+$2012 + 2^{9} = 2524 \Rightarrow 1992$
+
+$2012 + 2^{10} = 3036 \Rightarrow 1992$
+
+$2012 + 2^{11} = 4060 \Rightarrow 1992$
+
+$2012 + 2^{12} = 6108 \mod 4096 = 2012$ back to the beginning.
+
+\subsection{b.} 
+When all finger tables and successors have converged, show the path taken by
+a search (or query) message originating from node 2016 intended for the key
+1999.
+
+When traversing finger tables, the search either goes to the furthest node 
+in the finger table less than the desired key, or just moves clockwise to the 
+neighbor if there are no viable options. 
+
+The 2016 finger table is 
+
+$2016 + 2^{0} = 2017 \Rightarrow 2016$
+
+$2016 + 2^{1} = 2018 \Rightarrow 2020$
+
+$2016 + 2^{2} = 2020 \Rightarrow 2020$
+
+$2016 + 2^{3} = 2024 \Rightarrow 2024$
+
+$2016 + 2^{4} = 2032 \Rightarrow 1992$
+
+$2016 + 2^{5} = 2048 \Rightarrow 1992$
+
+$2016 + 2^{6} = 2080 \Rightarrow 1992$
+
+$2016 + 2^{7} = 2144 \Rightarrow 1992$
+
+$2016 + 2^{8} = 2272 \Rightarrow 1992$
+
+$2016 + 2^{9} = 2528 \Rightarrow 1992$
+
+$2016 + 2^{10} = 3040 \Rightarrow 1992$
+
+$2016 + 2^{11} = 4064 \Rightarrow 1992$
+
+$2016 + 2^{12} = 6112 \mod 4096 = 2016$ back to the beginning.
+
+
+
+The farthest finger before the key is 1992, and 1992 traverses to 1996, which 
+then traverses to 1999. 
+
+\equations{
+    2016 
+    \rightarrow 
+    1992 
+    \rightarrow
+    1996
+    \rightarrow 
+    2000
+}
+
+2000 is the closest finger closest to 1999, so that is where the key is held.
+
+\subsection{c.} 
+Node 2020 fails. List all nodes whose finger tables need to be updated.
+
+All the finger tables that have the node 2020 in them need to be updated. 
+We have already seen that because all of the node IDs are very close to each 
+other, the finger tables follow a very specific pattern. The value must fall 
+between 2016 and 2020 for 2020 to be in the finger table. There are not many nodes 
+that do this because they're all so close together.
+
+$2016 + 2^1 = 2017$
+
+$2012 + 2^3 = 2020$
+
+$2004 + 2^4 = 2020$
+
+2004, 2012, and 2016 are the only nodes with 2020 in their finger tables, so they 
+need to be updated if 2020 fails.
+
+
+\newpage 
+\section{}
+A producer, Leo Bloom, likes Bloom filters. He uses his spare time to create a new
+Bloom filter-like data structure. A (regular) Bloom filter's false positive rate is given as:
+where k is the number of hash functions, n is the size of the input set, and m is the size
+of the Bloom filter in bits. Leo says that instead of using a single Bloom filter B with
+1024 bits and 4 hash functions, his new data structure, called Leo Bloom filter, uses 4
+Bloom filters B1, B2, B3, and B4, each with 256 bits, and each using 1 hash function (each
+hash function is different from the others, and different from the above 4 hash
+functions). There are two variants: When checking for an item, it returns true only if the
+item is present in {Variant A: all, Variant B: any} of B1, B2, B3, and B4. When inserting an
+item, for both variants A and B, it is inserted into all of B1, B2, B3, and B4.
+
+\subsection*{SKIP} 
+\subsection*{SKIP} 
+\subsection*{SKIP} 
+
+\subsection{a.} 
+Which of the above three approaches—original using Bloom filter B vs. Leo-any
+vs. Leo-all —gives the best (lowest) false positive rates? Answer this for two
+cases: (1) when there are typically 10 elements inserted into the data structure, (2)
+when there are typically 1000 elements inserted into the data structure. (We
+recommend that you solve the problem with the variables k, n, m, etc., and then
+apply these values. But solving with only these two values of 10, 1000, would be
+ok as well.)
+
+\subsection*{SKIP} 
+\subsection*{SKIP} 
+
+\subsection{b.} 
+Compare the performance (think about both performance to look up a key and
+performance to insert a key) of the three approaches.
+
+\subsection*{SKIP} 
+\subsection*{SKIP} 
+
+
+
+
+\newpage 
+\section{}
+A big-budget movie is being directed by N directors. The N directors never seem to
+agree on anything. To solve this, the producer decides to implement a quorum
+approach. In a system of N processes (N large enough), THREE quorum sets Q1, Q2,
+and Q3 are selected in an arbitrary manner, all of the same size M.
+
+\subsection{a.} 
+What should this minimum value of M be so that at least r processes belong
+to ALL three of Q1, Q2, and Q3 (that is, the intersection of all three sets is r)? 
+r is a constant, much smaller than N.
+
+Because $Q1, Q2, Q3$ are all the same size, we can use the pigeonhole principle to 
+figure out how big $M$ should be such that $r$ processes are in all 3 quorums... 
+kind of. 
+
+1 pigeon is 1 quorum designation, which means there are $3M$ pigeons and $N$ 
+holes for each process. There cannot be more than $3$ pigeons in a hole, and we 
+need at least $r$ holes with $3$ pigeons. The most amount of pigeons that 
+can be crammed into these pigeonholes is a system such that there are exactly 
+$r$ holes with $3$ pigeons, and $N-r$ holes with 2 pigeons. This gives us a total 
+number of pigeons given by 
+\equations{
+    3M 
+    =
+    3r
+    +
+    2(N-r)
+    =
+    3r
+    +
+    2N-2r
+    =
+    2N + r 
+    =
+    3M
+    \Rightarrow 
+    \\
+    M 
+    =
+    ceil(
+    \frac{2N}{3} 
+    +
+    \frac{r}{3}
+    )
+}
+
+ceil means round up if it's a fraction.
+
+
+% If $M = N/2$, then there exists 3 quorums such that
+% $Q3 = \overline{Q1}$ which means that $Q1$ and $Q3$ have 0 overlap. In order for 
+% $Q1$ and $Q3$ to have an overlap of at least $r$, they must have $M = N/2 + r$ 
+% processes in each quorum. The same logic can be used for $Q1 \iff Q2$ and 
+% $Q2 \iff Q3$. 
+% 
+% \equations{
+    % M 
+    % =
+    % \frac{N}{2}
+    % +
+    % r
+% }
+
+\subsection{b.} 
+Solve the problem again instead now with k quorum sets Q1, Q2, Q3, …, Qk,
+where k is a constant that is much smaller than N.
+
+(Hint: start with 2 sets intersecting at one process, i.e., k=2 and r=1, and
+quantitatively reason/think about why it has to be N/2+1).
+
+I think I can do the exact same pigeonholing where there are $k$ pigeons in $r$ 
+holes and $k-1$ pigeons in $N-r$ holes and $kM$ total pigeons.
+
+\equations{
+    kM 
+    =
+    kr 
+    +
+    (k-1)(N-r)
+    \Rightarrow 
+    kM 
+    =
+    kr 
+    +
+    kN - kr - N + r
+    \Rightarrow
+    kM 
+    =
+    kN - N + r
+    \Rightarrow 
+    \\
+    M 
+    =
+    ceil(
+    N - \frac{N-r}{k} 
+    )
+}
+
+That isn't an answer I understand intuitively whatsoever but I have full faith 
+in my pigeons. 
+
+
+
+
+
+\newpage 
+\section{}
+The director C. Nolan likes to deal with time travel, which means he proposes a lot of
+“What if?” proposals. He asks you several questions about Cassandra’s design. For each
+of the “what if” questions, give at least one reason arguing against his proposal.
+
+\subsection{a.} 
+What if Cassandra uses finger tables from Chord instead of full membership
+lists?
+
+If Cassandra used finger tables instead of a full membership lists, then queries 
+would take longer due to the fact that multiple nodes need to be accessed in the 
+search. Because Cassandra has a full membership list, requests and queries are 
+direct and fast. 
+
+\subsection{b.} 
+What if Cassandra didn't use tombstones for deletes and instead deleted
+records directly from Memtables and SSTables (but the rest of the system works
+the same way)?
+
+If the rest of the system works the same way, then there still exists a Compaction 
+step that puts multiple updates into a single event. If a key deletion happens 
+before a compaction event but after a different event queries for that key, 
+and there was no tombstone in the log telling the compaction event that they key 
+was deleted and when it was deleted, then potentially the query can search for a 
+key that no longer exists in the Memtables or SSTables since it no longer follows 
+the compaction system. 
+
+Also, all deletes would just be overwritten by the MemTable whenever a new SSTable 
+is made, since the MemTables are never updated.
+
+\subsection{c.} 
+What if there were no Bloom filters (but the rest of the system works the same
+way)?
+
+If there were no Bloom filters, then any time there was a check if a key existed in 
+an SSTable or MemTable, it would take way way longer since a linear search would need 
+to be done to find the key instead of the much faster Bloom filter search. 
+
+\subsection{d.} 
+What if, for an update, a replica first checked whether the key exists in an
+SSTable on disk and modified the SSTable directly if it did; only if the key did not
+exist in any SSTable would the replica insert the update into the Memtable? (but
+the rest of the system works the same way)?
+
+If any updates are the sent to the SSTable, but not the MemTable, then the MemTable 
+is going to write a new SSTable without the update when it gets flushed to the disk, 
+and that new update will disappear. 
+
+
+\newpage 
+\section{}
+Katherine Johnson was a Black computer mathematician and scientist who worked at
+NASA. Being one of the first to write computer programs involving space and time, the
+director of a movie about her is looking into Cristian's algorithm. They find that the
+round-trip time for one round of synchronization messages between a client and a
+server is exactly 1.01 ms. They are trying to calculate the error for this run, so they
+calculate some minimum delays. On the server side, they find that there is a delay of at
+least 15.7 microseconds for a packet to get from an application to the network interface,
+and the delay in the opposite path (network interface to application buffer) is at least 0.4
+ms. On the client side, they measure that the minimum time to get from the network
+interface to the application buffer to be at least 100 microseconds, and the minimum
+time on the reverse path as X microseconds. But they forget to measure X. What is the
+error, given the data just presented?
+
+This question was written in such a confusing way I hate it.
+
+Cristian's algorithm is an equation for the potential bounds in the round trip 
+time of data being sent with a set of nodes. 
+
+Let min1 be the $P \to S$ process to server latency and min2 be the 
+$S \to P$ server to process latency and 
+RTT be the round trip time latency. The bounds for when a message was sent are 
+\equations{
+    [t + min2, t + RTT - min1]
+}
+
+We know that $RTT = 1.01ms = 1010 \mu s$ and $S \to P$ on the server side 
+is $15.7 \mu$ and 
+the time to get back $P \to S$ is $0.4 ms = 400 \mu s$ on the server side. 
+
+On the client side, 
+$P \to S$ latency is $100 \mu s$, but they forget to measure $S \to P$ latency. 
+Now we find the bounds and divide by 2 for the error. 
+\newline
+
+"On the server side, they find that there is a delay of at
+least 15.7 microseconds for a packet to get from an application to the network interface,
+and the delay in the opposite path (network interface to application buffer) is at least 0.4
+ms."
+\newline
+
+Application to network here means server to other.
+\newline
+
+On the client side, they measure that the minimum time to get from the network
+interface to the application buffer to be at least 100 microseconds, and the minimum
+time on the reverse path as X microseconds. But they forget to measure X.
+\newline
+
+Network interface to application buffer means server to process $S \to P$.
+
+$(P \to S)_{client} = X$
+
+$(S \to P)_{client} = 100$
+
+$(P \to S)_{server} = 400$
+
+$(S \to P)_{server} = 15.7$
+
+The total $P \to S$ latency is the sum of the client latency and server latency, 
+which is $(P \to S)_{client} + (P \to S)_{server} = X + 400 \mu S
+= min1$. 
+
+The total $S \to P$ latency is the sum of the client latency and server latency, 
+which is $(S \to P)_{client} + (S \to P)_{server} = 100 + 15.7 \mu s = 115.7 \mu s 
+= min2$.
+
+This gives us bounds of 
+\equations{
+    [X + 400, 1010 - 115.7]
+    \Rightarrow
+    \epsilon 
+    =
+    |\frac{X + 400 - 1010 + 115.7}{2}|
+    =
+    |\frac{X - 494.3}{2}|
+}
+
+
+
+
+
+\newpage 
+\section{}
+Spiderman and his doppelgangers in the metaverse are trying to figure out the
+communication among the different metaverses. They have the following timeline of
+messages exchanged, where each dot represents an instruction. Can you mark Lamport
+timestamps on each event? It is ok to print this out and hand-draw/write the timestamps
+then scan or photograph your solution, and insert it into your solution doc
+
+\includegraphics[width=20cm, height=10cm]{CS425Hw2_Lamport.png}
+
+\newpage 
+\section{}
+Whoops, the simultaneous and sudden arrival of all the concurrent villains (Doc Ock,
+Green Goblin, Electro, Sandman, and the others) means Lamport timestamps are
+unusable for distinguishing concurrent events from causal events. Can you mark vector
+timestamps for the timeline from the previous question? It is ok to print this out and
+hand-draw/write the timestamps then scan or photograph your solution, and insert it
+into your solution doc
+
+\includegraphics[width=20cm, height=10cm]{CS425Hw2_Vector.png}
+
+
+
+% \newpage 
+% \section{}
+% The movie is a hit! The breakout star of the movie, Kristen, was so happy with your
+% work that she has asked the production company to give you one last puzzle to solve
+% before you can be paid the millions of \$ you are owed.
+% The puzzle concerns timestamps.
+% 
+% a. Consider a modified version of the Lamport timestamp algorithm. Instead of
+% initializing every process's local counter (clocks) to 0, each process initializes its
+% counter to a random positive integer (randomly selected for each process). The
+% rest of the algorithm remains unchanged. Would these new timestamps still
+% preserve (obey) causality, i.e., guarantee that 
+% E1 $\rightarrow$ E2 $\Rightarrow$ timestamp(E1) $<$
+% timestamp (E2)? Explain why or why not.
+% 
+% b. Consider a modified version of the Vector timestamp algorithm. Instead of
+% initializing every process's local clocks to a vector of all 0s (i.e., [0,0,..0]), each
+% process initializes its clocks to a vector of random positive integers (each integer
+% for each process independently selected). The rest of the algorithm remains
+% unchanged. Would these new timestamps still preserve (obey) causality, i.e.,
+% guarantee that E1 $\rightarrow$ E2 $\Rightarrow$ timestamp(E1) $<$ timestamp (E2)? 
+% Explain why or why not.
+% 
+% c. Would the algorithm in (b) still preserve all the properties of vector
+% timestamps? Explain why or why not.
+% 
+
+\end{document}
+

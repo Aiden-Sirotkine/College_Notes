@@ -1,0 +1,905 @@
+\documentclass[fleqn]{article}
+\usepackage{geometry}
+\usepackage{enumerate}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{multicol}
+\usepackage{blindtext}
+\usepackage{color}
+\usepackage[fontsize=12pt]{fontsize}
+\usepackage{lipsum}
+\usepackage{pgfplots}
+\usepackage{physics}
+\usepackage{mathtools}
+\usepackage[makeroom]{cancel}
+\usepackage{ulem}
+\usepackage{gensymb}
+\usepackage{graphicx}
+
+\graphicspath{ {../Images/} }
+\setlength{\columnsep}{1cm}
+\geometry{margin = 2cm, right = -0.5cm}
+\addtolength{\jot}{0.1cm}
+\def\columnseprulecolor{\color{blue}}
+\date{Fall 2024}
+
+\newcommand{\textoverline}[1]{$\overline{\mbox{#1}}$}
+
+\newcommand{\hp}{\hspace{1cm}}
+
+\newcommand{\const}{\textrm{const}}
+
+\newcommand{\del}{\partial}
+
+\newcommand{\pdif}[2]{ \frac{\partial #1}{ \partial #2} }
+
+\newcommand{\pderiv}[1]{ \frac{\partial}{ \partial #1} }
+
+\newcommand{\comment}[1]{}
+
+\newcommand{\equations} [1] {
+\begin{gather*}
+#1
+\end{gather*}
+}
+
+\newcommand{\twovec}[2]{ 
+\begin{pmatrix}
+#1 \\ 
+#2
+\end{pmatrix}
+}
+
+\newcommand{\kconst}{
+    \frac{1}{4 \pi \epsilon_0}
+}
+
+\pagenumbering{arabic}% Capital 'R': uppercase Roman numerals
+
+\fancyhf{} % clear existing header/footer entries
+% Place Page X of Y on the right-hand
+% side of the footer
+\fancyhead[R]{Page \thepage}
+
+\begin{document}
+
+    
+\pagestyle{fancy}
+\setlength{\hoffset}{-1.5cm}
+\setlength{\marginparwidth}{0pt}
+
+\section*{Aiden Sirotkine \hfill CS425 HW 1 (September 20th)}
+
+
+\section{}
+To continue their winning ways in international competitions, the US Relay
+teams plan to build a system for gossiping tips for efficient passing of the baton.
+They analyze the “topology-aware gossip” protocol from the lecture. We have
+two subnets, each with N/2 processes (nodes), that are connected via one root
+process (aka root node); so a total of N+1 processes/nodes. All nodes have a full
+membership list, and there are no failures (messages or nodes). Let’s call the
+subnets A and B. Each node knows whether it is the root, or if it belongs to A or
+B. The topology-aware push gossip works as follows. Any node that is not the
+root picks a gossip target within its own subnet with probability (1 - 2/N), and it
+picks the root node as the gossip target with probability (2/N). The root node
+picks a gossip target randomly from the N nodes with uniform probability. All
+nodes use the same gossip period; each node picks one gossip target per round,
+and the rounds are synchronized. Only push gossip is used. Calculate the
+following:
+
+\subsection{}
+O( ) average dissemination time for a gossip with one sender from any
+subtree (note the root is not the sender), as a function of N.
+
+Each "event" is every infected node sending the message to only a single 
+gossip target. 
+
+If we consider just the individual subnets, it'll take some amount of time 
+for the message to disseminate through the entire subnet. For large $N$, the subnets 
+functionally disseminate as if there is no root node, so the number of infected 
+nodes doubles every iteration, and thus the dissemination time for one subnet 
+if $O(\log(N))$.
+
+However, there is a $\frac{2}{N}$ chance for any infected node to infect 
+the root node, which will then quickly infect the other subset, which will 
+disseminate in $O(\log(N))$ time. 
+
+Therefore, the average time to disseminate across the entire network is 
+\equations{
+    O(\log(N)_{first} + T_{root} + \log(N)_{second})
+}
+Where $T_{root}$ is the amount of time it takes for the root node to get infected.
+So basically unless $T_{root}$ takes longer than $O(\log(N))$, the whole process 
+should be $O(\log(N))$.
+
+After the first subnet has disseminated, there are $\frac{N}{2}$ nodes that each 
+have a $\frac{2}{N}$ chance of infecting the root. For large $N$, the probability
+for the root to be infected after the whole first subnet is infected is 1 minus 
+the chance every single node does NOT infect the root, which is 
+\equations{
+    1 - ((1 - \frac{1}{N/2})^{\frac{N}{2}})
+    \approx 
+    1-1/e 
+    \approx 
+    0.6
+}
+per 
+iteration, so the average time is $O(1)$. This means the average time for the 
+root to be infected is at worst $O(\log(N)) * O(1) = O(\log(N))$. Therefore, the final average 
+dissemination time for the system is 
+\equations{
+    O(\log(N)_{first} + T_{root} + \log(N)_{second})
+    =
+    O(\log(N)_{first} + \log(N) + \log(N)_{second})
+    =
+    O(3 \log(N))
+    \equiv
+    O(\log(N))
+}
+
+Final answer $O(\log(N))$ dissemination time.
+
+\subsection{}
+Maximum (across all nodes) of the average load on the any single node.
+
+I don't understand what the maximum average could possibly mean but I'll do my best. 
+
+Let's assume that basically every single node has been infected, so there are $N$
+infected nodes in each subset all sending gossip. Nodes cannot send messages to 
+the other subnet, so we only have to consider a single subnet if not looking at 
+the root. 
+
+Let's look at the root. 
+
+The chance for any node to message the root is $\frac{2}{N}$, so if all other $N$
+nodes are infected, the sum of the chances is $\frac{2}{N}*N = 2$ which is the load 
+on the root. Probably not the maximum. 
+
+Now let's consider one node $A$ in a subset. Every other node has a 
+$(1 - \frac{2}{N})$ chance of infecting a node in its subset, and then a 
+$\frac{1}{\frac{N}{2}-1}$ chance of infecting $A$. This, across all 
+$N/2-1$ infected nodes that aren't A, is 
+
+\equations{
+    (1 - \frac{2}{N})
+    *
+    \frac{1}{\frac{N}{2} - 1}
+    *
+    \frac{N}{2}-1
+    =
+    (1 - \frac{2}{N})
+    =
+    (\frac{N}{N} - \frac{2}{N})
+    =
+    \frac{N - 2}{N}
+    \approx 
+    1
+}
+
+The maximum medium load of any node (the root node) is 2. The average across 
+all nodes is 1, which makes sense because each node only sends 1 message.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{}
+(You may use the web to research this question, but you should not cut and paste
+text. Use your own words, but fewer than 50 words per part.) The WNBA Dallas
+Wings and the NBA LA Lakers teams can’t seem to win nowadays despite
+multi-million dollar player salaries. They want to use AWS to analyze their
+games. But neither team knows much about cloud computing! Can you help
+them?
+
+\subsection{}
+What is the key difference between AWS Lambda and AWS EC2
+
+I personally used AWS EC2 to manage a humidity sensor in my pet's terrarium, but 
+I stopped after a year because I ran out of the free trial and did not want 
+to pay. 
+
+The key difference between AWS Lambda and AWS EC2 is the services they provide. 
+AWS Lambda is Function as a service, where you input code, and AWS automatically 
+scales to the needs of the code and handles the entire backend without extra 
+management. 
+
+AWS EC2 is Infrastructure as a service, where you choose the specific operating 
+system and the size of the container that you run your code on. There are options 
+for automatically scaling instances, but most of the time you must manually 
+control the computer that your code runs on.
+
+\subsection{}
+What are the two key differences between AWS Lambda and AWS spot instances 
+(think: pricing and how long instances last)
+
+\begin{enumerate}
+    \item
+    Lambda instances are charged per request and per millisecond of runtime, so it 
+    is best when the code is ran sparsely. Spot instances are cheaper, but you have 
+    to pay even when your code is not running.
+    \item
+    Lambda functions only last for as long as the code is running. Spot instances 
+    can run indefinitely if necessary.
+\end{enumerate}
+
+\subsection{}
+What is the key difference between a "regular" AWS instance (EC2) and a "burstable"
+AWS instance?
+
+A regular AWS instance runs at constant CPU capacity all the time. A burstable 
+instance uses a baseline CPU performance when less intense code is being ran, 
+and if more intense 
+code starts being run, the instance "bursts" and goes to a higher CPU 
+performance when necessary. 
+
+\subsection{}
+What is the difference between a GPU and a TPU (among cloud offerings)?
+
+A GPU is a graphics processing unit that utilizes many many cores that are all very 
+small to enable very multi-threaded processes. Many algorithms and programs have 
+been designed for GPU usage. 
+
+TPU's are Tensor Processing Units, and they have similar architecture to GPU's, but 
+are purpose built for AI development. It is optimized for programs like 
+Tensorflow, and are efficient and very fast for these processes, but their uses 
+are more limited than GPUs.
+
+\subsection{}
+What is the difference between AWS spot instances and Google Cloud preemptible instances 
+(or the recent Gloogle Cloud spot instances)?
+
+AWS spot instances offer a notice 2 minutes before instance termination. 
+Google cloud spot instances have a maximum lifetime of 24 hours, but will give 
+30 seconds of notice if they terminate early.
+
+
+\subsection{}
+Give one example application (class) where you would prefer AWS EC2, and one where 
+you would prefer AWS Lambda. Justify your choices briefly. 
+
+AWS EC2 is preferable to Lambda when you have a non-scaling program with 
+relatively constant load. This means you can pay for a small load 24/7, and you 
+will not waste compute power by having software downtime. A good example of an 
+EC2 use is a sensor that needs to be on and sending data to the server 24/7. The 
+sensor has a small load, but no downtime, so you can rent an EC2 instance only large 
+enough for the load of the sensor. 
+
+An AWS Lambda instance is best used in small bursts of very computationally intense 
+code. An example application would be a cloud based image editor. When you are not 
+using it, Lambda is not using compute credits, but once you start using the app, 
+Lambda can scale to any size and resolution image that you might need. 
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{}
+(You may use the web to research this question, but you should not cut and paste
+text. Use your own words.) The US fencing team wants to contain their next
+opponents and send them to the cloud, so naturally they start looking at
+containers. They spend their free time researching the topic, and they come
+across the following terms: Container, Docker, Virtual Machine (VM), Kubernetes
+(K8s), K8s Pod, K8s cluster. Help them please!
+
+What the heck does it mean to contain their opponents and send them to the 
+cloud. That sounds like a cartoon villain scheme.
+
+\subsection{}
+Define each of these 6 terms concisely (1 sentence per term).
+
+\begin{enumerate}
+    \item
+    Container: A singular runtime environment that exists inside a computer 
+    and shares the host OS kernel. You can have multiple containers in a 
+    signle device such that CPU and memory usage is divided most efficiently.
+    \item
+    Docker: A program with a little whale logo that is purpose built for 
+    running applications inside containers.
+    \item
+    Virtual Machine (VM): A software-emulated computer that allows you to 
+    run certain environments and programs on computers that otherwise wouldn't 
+    allow it (ex. using a VM to run windows programs on a mac).
+    \item
+    Kubernetes (K8s): An open-source platform that automatically manages 
+    and uses containers and workloads that run on containers. It is scalable 
+    as well.
+    \item
+    K8s Pod: The unit in Kubernetes that you can deploy or create.
+    It is a small group of containers with shared resources.
+    \item
+    K8s Cluster: A bunch of nodes as well as a "control plane" which I think is 
+    just a fancy name for the back-end that controls all the nodes. The 
+    cluster has a bunch of nodes, and the nodes each have a bunch of containers.
+    Every cluster needs one worker node to run Pods.
+\end{enumerate}
+
+\subsection{}
+Among the four possibilities of docker, container, VM, and K8s, give one
+scenario where the fencing team would use each of them over the other
+three possibilities. Think of applications. (Keep your answer to $<$ 100
+words).
+
+\begin{itemize}
+    \item
+    I'm going to try to keep this in the realm of the cartoon villain scheme 
+    of sending people to the cloud, but just with information so I'm 
+    not abstracting bodies into code.
+    \item
+    Docker: The team wants to package all their opponents information 
+    into one image so it runs 
+    identically on every referee's laptop, regardless of OS.
+    \item
+    Container: Run a lightweight opponent information app on any machine 
+    without installing a full OS.
+    \item
+    VM: Run a Windows-only opponent management tool beside a Linux server on 
+    one host.
+    \item
+    K8s: Auto-scale many opponents across servers during 
+    tournaments, handling traffic spikes from bigger opponents 
+    and recovering from node failures from oppnents that escaped the cloud.
+\end{itemize}
+
+\subsection{}
+Give two key differences between a K8s node, K8s pod, and K8s cluster.
+
+    A pod is the smallest unit: one or more containers running together.
+
+    A node is bigger: a single machine that has many pods.
+
+    A cluster is biggest: the bunch of nodes ran together.
+
+
+    If a pod fails, only that pod's workload breaks. It gets restarted/replaced and everything 
+    goes back to normal.
+
+    If a node fails, all pods on that node fail and all processes have to be rescheduled to 
+    other pods in other nodes.
+
+    If a cluster fails, everything is cooked and there are no survivors of pods or nodes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{}
+Drone fireworks are becoming an eco-friendly alternative. They require cloud
+computing to plan the drone paths! Someone tells you that the MapReduce job
+for the drone-based fireworks for the upcoming LA 2028 Olympics closing
+ceremony show will use a total of 300 Map tasks, 200 Reduce tasks, and run
+across a cluster of 20 machines. Under YARN, each machine has 5 containers.
+Since fireworks are time-critical, this is the only MapReduce job running in the
+entire cluster. Each Map task takes exactly 20 seconds to execute (this includes
+time to fetch its input, but not shuffle time), and generates exactly 25 MB of
+output data. The total bandwidth of the network is 2.5 Gbps. The partitioning
+function is such that each Reduce task fetches an equal amount of data from each
+Map task. There is a barrier between when all the Map tasks finish their
+computation, and the start of the shuffle traffic transfer from any of the Map tasks
+(remember from lecture where the Map output is stored). The Reduce task
+execution time is 35 seconds (includes time to write output to 3-way replicated
+HDFS, but does not include shuffle traffic time to fetch its input). 
+
+(((When
+calculating time to shuffle the intermediate data from map tasks to a reduce task,
+ignore local-disk read/write time and local sorting/local partitioning/CPU
+overhead; assume that the network transfer dominates))). 
+
+\subsection{}
+Calculate the total time for the MapReduce job to finish.
+
+Map jobs are parallelizable and reduce jobs are parallelizable, so all we do it 
+
+\begin{enumerate}
+    \item
+    Run all the map tasks
+    \item
+    Transfer the Map data to the reduce tasks
+    \item
+    Run all the Reduce tasks
+    \item
+    profit????
+\end{enumerate}
+
+We have 80 total containers that can ideally each run 1 Map/Reduce job. 
+
+3 sets of 100 Map tasks will take 60 seconds total (20 + 20 + 20). After 
+that, we have 7.5 GB of data, and with a bandwidth of 2.5 Gbps, it will 
+take 3 * 8 = 24 seconds (8 because there are 8 bits in a byte and MB are megabytes 
+and Gb is gigabit. It's a really dumb conversion I hope it was just a typo).
+
+After that, all the reduce tasks can run. 2 sets of 100 parallelized Reduce tasks 
+takes 70 seconds. This means our list looks like
+
+\begin{enumerate}
+    \item
+    Run all the map tasks (60 seconds)
+    \item
+    Transfer the Map data to the reduce tasks (24 seconds)
+    \item
+    Run all the Reduce tasks (70 seconds)
+    \item
+    profit???? (0 seconds)
+\end{enumerate}
+
+Therefore our final time is 154 seconds
+
+\newpage
+\section{}
+The failing US men's 4X100m Olympic medley swimming relay team, which lost
+its Gold Medal in the Paris 2024 Olympics after a 64 year unbeaten streak, wants
+to improve its performance. It wants to build a failure detector for an
+asynchronous system of N processes (N very large). Their failure detection
+protocol works as follows: Assume there are N=M*K*R processes in the system
+(M, K, R, are integers, each $>$ 2). Arrange these N processes in an 
+M $\times$ K $\times$ R
+3-dimensional matrix (tesseract), with M processes in each column, K processes
+in each row, and R processes in the 3rd dimension (aisles). 
+
+All processes maintain
+a full membership list; however, pinging is partial. Each process uses a subset of
+its membership list as its monitoring set. 
+
+The monitoring set of Pijk (in the i-th row
+and j-th column and k-th aisle) contains: 
+
+(i) all other processes in its own row P*jk ,
+
+(ii) all other processes in its own column Pi*k , and 
+
+(iii) all other processes in its
+own aisle Pij* . 
+
+We have two options: 
+
+Option 1 - Each process sends heartbeats to
+its monitoring set members. 
+
+Option 2 - Each process pings all its monitoring set
+members; pings are responded to by acks, just like in the SWIM protocol (but
+there are no indirect pings or indirect acks or suspicions). 
+
+Failure detection
+timeouts work as usual: Option 1 uses a heartbeat receiver timeout waiting for a
+heartbeat, while in Option 2 the pinging process times out. A suspected process
+is immediately marked as failed. This is run as an asynchronous distributed
+system.
+
+
+\subsection{}
+How many failures does it take to violate completeness in Option 1? That
+is, find the value L so that if there are (L-1) simultaneous failures, all of
+them will be detected, but if there are L simultaneous failures then not all
+of them may be detected.
+
+In order for failure to not be noticed, a node has to fail as well as every single 
+member of its membership list. All the membership list members will likely 
+be seen as fails, but the one node we care about will have a failure, but not 
+be noticed by a single other node. the membership list consists of a whole row, column, 
+and aisle (remember to not overlap nodes).
+
+\equations{
+    L
+    =
+    M + (K-1) + (R-1)
+}
+nodes all need to fail simultaneously for an entire membership list to fail, and 
+thus the 1 node in the middle of row/column/aisle will not be noticed.
+
+
+\subsection{}
+Answer the above question for Option 2.
+
+Because there are no indirect pings or indirect acks or suspicions, the failed node only 
+sends pings to its monitoring set. That means that if we kill the node and its whole 
+monitoring set, no other nodes are expecting a heartbeat, so the central failed node 
+will not be noticed. Therefore the answer is again
+
+\equations{
+    L
+    =
+    M + (K-1) + (R-1)
+}
+
+
+
+\subsection{}
+The Jamaican relay team (Oh yeah, that's the main competition!) claims
+this algorithm satisfies accuracy for S simultaneous failures or fewer, for
+both Option 1 and Option 2. Find the value of S (as a function of K, M, R,
+and N).
+
+Accuracy is defined as no nodes that don't fail are ever recognized as failing.
+
+\subsection*{Option 1}
+each process sends a heartbeat to it's monitoring set. Let's assume that one packet 
+from process $A$ to $C$ has 
+been dropped. This means that $C$ falsely assumes that $A$ failed, and will start 
+disseminating information. In order for $C$ to not be corrected, every single member 
+in $A$'s monitoring list, all of which received heartbeats from $A$, need to fail to not 
+correct $C$. This means 
+
+\equations{
+    S + 1
+    =
+    1 + (M-1) + (K-1) + (R-1) - 2
+    =
+    M + K + R - 4
+}
+
+because (1 + (M-1) + (K-1) + (R-1)) is the full monitoring set, and $2$ is both $A$ and 
+$C$, who are in the monitoring set but shouldn't fail. If $S+1$ failures occur in a specific 
+way, then a failure can be disseminated without 
+the node actually failing. If $C$ thinks $A$ failed, but the entire rest of the monitoring 
+set $S+1$ nodes have failed, then no one will correct $C$ by sending out their own updated 
+membership list with $A$ and a higher heartbeat increment.
+
+\subsection*{Option 2}
+The only difference between the heartbeat and a ping is that the roles of the sender is 
+reversed. $A$ sends $C$ a heartbeat to tell it $A$ hasn't failed, while $A$ sends $C$ a 
+ping to make sure $C$ hasn't failed. Without suspicion or indirect pings, the difference 
+between a heartbeat and a ping is small. This means for accuracy, the logic is the same, 
+and thus 
+\equations{
+    S + 1
+    =
+    1 + (M-1) + (K-1) + (R-1) - 2
+    =
+    M + K + R - 4
+}
+
+If all the nodes an $A$'s monitoring set fail except for 2, $A$ and $C$, and $A$ sends a faulty 
+packet to $C$, then $C$ will send the failure message to everything, so accuracy is not 
+fulfilled. If even 1 less node doesn't fail, the accuracy is fulfilled. If $S+1$ nodes fail, 
+accuracy might not be kept, but if $S$ nodes fail, it is still accurate.
+
+
+
+
+\newpage
+\section{}
+To train new sportspersons, US sports agencies have been wondering whether it
+is faster to “push” gossip about new coaching opportunities or to have the young
+sportspersons “pull” gossip about them. Someone argues, “Push gossip is slow.
+It is better to do pull gossip, and even with fixed fanout, it converges in
+O(log(log(N)) time!” Are they right? If yes, give a proof (informal proof ok). If
+they are wrong, give a proof (informal proof). (Note: Push gossip and pull gossip
+mentioned here are the same protocols discussed in lecture)
+
+
+They are \textbf{wrong}. Pull gossip only converges in $O(\log(\log(N)))$ 
+time after $N/2$ nodes have been infected. 
+In the very beginning, before $N/2$ nodes have been infected, both push 
+gossip and pull gossip are $O(\log(N))$ to get to $N/2$ infected nodes.
+
+Push and pull gossip have very similar dissemination in the very beginning. 
+The average number of infected nodes doubles each iteration. 
+
+\equations{
+    p_{i+1}
+    =
+    (p_{i})^{k+1}
+}
+
+Where $k$ is the number of gossip pulls per round per process. This process is 
+called "super exponential", and has a final dissemination time of 
+$O(\log(\log(N)))$. However, it only occurs after the first $N/2$ nodes have 
+been infected, so the total dissemination time is 
+
+\equations{
+    O(\frac{1}{2} \log(N) + \log(\log(N)))
+    \approx
+    O(\log(N))
+}
+
+The differential equation for the spread of gossip with x uninfected and y infected nodes 
+with $x + y = n + 1$ and contact rate $\beta$ is 
+\equations{
+    \frac{dx}{dt}
+    =
+    - \beta x y
+    \Rightarrow 
+    x 
+    =
+    \frac{n (n + 1)}{n + e^{\beta (n + 1) t}}
+    \hp 
+    y 
+    =
+    \frac{n + 1}{1 + ne^{-\beta (n + 1) t}}
+}
+
+when you substitude $t = c \log(n)$, you get 
+\equations{
+    y 
+    =
+    \frac{n + 1}{1 + ne^{-\beta (n + 1) c \log(n)}}
+    \rightarrow 
+    \frac{n + 1}{1 + ne^{\log(n^{-\beta (n + 1) c })}}
+    \rightarrow
+    \frac{n + 1}{1 + n * (n^{-\beta (n + 1) c })}
+    =
+    \frac{n + 1}{1 + (n^{-\beta (n + 1) c + 1})}
+    % \\
+    % =
+    % \frac{n }{1 + (n^{-\beta (n + 1) c + 1})}
+    % +
+    % \frac{1}{1 + (n^{-\beta (n + 1) c + 1})}
+}
+
+And we can only look at 1 part of this function to see how it converges 
+\equations{
+    n^{-\beta (n + 1) c + 1}
+    =
+    n^{-\beta c n - \beta c + 1}
+    % \approx
+    % n^{-\beta c n - \beta c }
+    \hp 
+    \beta 
+    =
+    \frac{b}{n}
+    \\
+    n^{-\beta c n - \beta c + 1}
+    =
+    n^{- b c - c / n + 1}
+    \hp 
+    \lim_{n \to \infty}
+    n^{- b c - c / n + 1}
+    =
+    n^{- b c + 1}
+    =
+    \frac{1}{n^{b c - 1}}
+    \approx
+    0
+}
+
+So we know that that converges to 0 for large n, which brings us back to 
+
+\equations{
+    y 
+    =
+    \frac{n + 1}{1 + (n^{-\beta (n + 1) c + 1})}
+    \hp 
+    \lim_{n \to \infty} 
+    y 
+    =
+    \frac{n + 1}{1 + 0}
+    =
+    n + 1
+}
+
+Which is the total number of nodes in the system. Therefore, the number of infected 
+nodes $y$ converges to the total number of nodes when $t = c \log(n)$, or $O(\log(n))$ 
+time. That is not $O(\log(\log(n)))$ time, so the original statement is wrong.
+
+(you get the result from the lecture by doing a taylor expansion, but you don't need the taylor 
+expansion to explicitly show the O(N) limit for large $N$ so I didn't do it).
+
+
+
+
+
+
+\newpage
+\section{}
+The US has a cricket team! Since their main player is an engineer, the US cricket
+team designed a failure detector but to “make it faster” to find injuries among
+players. They have experimented with various failure detectors they learnt in
+class, but they have made a few tweaks. For each of these changes (in isolation),
+4
+say what the one biggest advantage and the one biggest disadvantage of the
+change is (and why). Keep each answer to under 50 words (give brief
+justifications).
+
+\subsection{}
+
+Gossip messages can bounce back and forth between two nodes if it gets deleted 
+and then re-introduced by a different node that didn't recognize the failure at the 
+same time, causing the ghost of 
+a node to stay alive long after the node itself fails. However, the removal
+time for failures is very low. 
+
+\subsection{}
+They use SWIM-style failure detection, but they removed the Suspicion
+feature.
+
+SWIM stands for Scalable Weakly consistent Infection style Protocol. It essentially 
+uses pings and acks, and if an ack is not received, a second ping is sent through an 
+indirect 
+path of nodes to attempt to receive an ack even if one path is unreliable. It 
+has much higher accuracy and is complete, but raises the load on each node. 
+
+No suspicion feature decreases accuracy, but also decreases failure detection time. 
+When a node is detected to have failed, 
+the failure immediately disseminates instead of there being any timeout time.
+
+\subsection{}
+They use SWIM-style failure detection, but they removed the round-robin
+pinging + random permutation, and instead just randomly selected each
+ping target.
+
+Removing the round-robin feature makes it possible that some nodes get pinged repeated 
+in a short time while other nodes fail and don't get pinged for a long time, making 
+costly failures going undetected for a long time more likely. However, 
+you also don't have to deal with the overhead of the ordered membership list and the 
+re-shuffling after each cycle, so the load per node is smaller.
+
+
+
+\newpage
+\section{}
+You are an intern at the NBA and WNBA. Their presidents give you a dataset D
+containing information from an asymmetrical social network. Each line in D is a
+pair (a,b) which means user a follows user b. Write a MapReduce program (Map
+and Reduce separately) that outputs the list of all users X who satisfy the
+following FOUR conditions simultaneously: 
+
+i) user X has at least 10 million
+followers, and 
+
+ii) X follows fewer than 10 other users, and 
+
+iii) all the users that X
+follows also follow X back, and 
+
+iv) X does NOT follow the unique user u, where
+u is the user who has the highest number of followers of any user in the entire
+dataset D (you are told there is only one such unique user u, though you are not
+told who u is). 
+
+Ensure that your output does not contain duplicates.
+Hint: This question is an ”extended” version of one of the exercise problems in
+the lecture slides.
+
+
+% I am not really able to trim the list sequentially at all. 
+% Right now if I have a user with 1 follower, but it's Lebron James, then 
+% I have to remove Lebron James from the list despite him fitting the other criteria.
+% One I remove everyone who doesn't follow the reciprocal follwer thing, I can 
+% trim by follower count and followee count without consequences. 
+% 
+% Actually, $u$, the person with the highest follow count, might not follow the 
+% reciprocal follower rule, so I need to find him first, then start trimming.
+% 
+% \subsection*{Reciprocal Following}
+% map (follower, followee) to (sorted[follwer, followee], 1)
+% sorted means the user with the earlier alphabetical username will show up 
+% first every time. For example 
+% 
+% map(a, b) = ([a, b], 1) and map(b, a) = ([a, b], 1)
+% 
+% reduced all (sorted[follower, followee], 1) to sum(value) == 2. 
+% Then, all keys pairs that have a value of 2 follow the reciprocal function because 
+% it means we saw both [a, b] and [b, a] in the dataset.
+% All key pairs that have a value of 1 do NOT follow reciprocality because it means 
+% we saw either [a, b] or [b, a] but not both.
+% 
+% We can use this mapReduce once we find the potential celebrities.
+
+\subsection*{10 million follower}
+
+map (follower, followee) to (followee, 1)
+
+Reduce all [followee, 1] outputs to 
+[followee, sum(values)] 
+to get the number of followers. 
+
+Now we have a list of every user to followers someone, everyone they follower, 
+and the number of followers they have. 
+
+\subsection*{followers few than 10 users}
+map (follower, followee) to (follower, 1)
+
+Reduce all (follower, 1) to sum(value) to get the number that each person follows. 
+
+remove all keys that follow over 10 people. 
+
+% \subsection*{Not following user u who is most popular}
+% map (follower, followee) to (followee, follower)
+% 
+% reduce (followee, follower) to (followee, list(all followers))
+% 
+% We know which followee is $u$ so we can get (u, list(all follower)) and remove 
+% all followers from celebritiesList.
+% 
+% 
+\subsection{Final Procedure}
+given a giant list of follower, followee pairs we need 
+
+user $\rightarrow$
+
+numbers of followers, 
+
+number of people user follows, 
+
+is are the people the user follows reciprocal, 
+
+does the user follow $u$. 
+
+map function 
+[a, b]
+
+returns two dictionary entries 
+
+{a: 0, 1, null, b}
+
+{b: 1, 0, a, null}
+
+the first entry is basically user a gains 0 followers, follows 1 more person, 
+isn't followed by anyone new, and follows b.
+
+the second entry is basically user b gains 1 follower, follows 0 more people, 
+is followed by a, and follows nobody new.
+
+
+\subsection*{Reduce 1 of 3}
+given a whole list from key 
+{a: 0, 1, null, b, 
+
+a: 1, 0, c, null,
+
+...
+}
+
+We basically get 
+all: a, sum(followers), sum(followees), list(followers), list(followees).
+
+which gives us almost all the information we need for our filtering
+
+\subsection*{Reduce 2 of 3}
+reduce 
+{all: a, sum(followers), sum(followees), list(followers), list(followees).}
+
+to basically get 
+"u" = user[argmax(followers)] 
+
+the user with the largest following. 
+
+make that a global variable or put that in each of the old key value pairs or anything 
+to allow it to be used for every unique user.
+
+\subsection*{Reduce 3 of 3}
+{a: sum(followers), sum(followees), list(followers), list(followees), "u"}
+
+if list(followees) is a subset of (list(followers)) and sum(followers) $>$ 10,000,000
+and sum(followees) $<$ 10, and "u" is not in the list of followees, then return a, 
+else, dont return anything.
+
+the list of all the returned items is your total list that follow our criteria.
+
+
+I even wrote this is a google colab doc because it was too many things to keep track of 
+and my brain was breaking.
+
+\end{document}
+

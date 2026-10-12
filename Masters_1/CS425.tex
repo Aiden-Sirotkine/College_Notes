@@ -1,0 +1,1763 @@
+\documentclass[fleqn]{report}
+\usepackage{geometry}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{multicol}
+\usepackage{blindtext}
+\usepackage{color}
+\usepackage[fontsize=16pt]{fontsize}
+\usepackage{lipsum}
+\usepackage{pgfplots}
+\usepackage{physics}
+\usepackage{mathtools}
+\usepackage[makeroom]{cancel}
+\usepackage{ulem}
+\usepackage{esint}
+
+\graphicspath{ {../Images/} }
+\setlength{\columnsep}{1cm}
+\addtolength{\jot}{0.1cm}
+\def\columnseprulecolor{\color{blue}}
+\date{Fall 2026 (Masters)}
+
+\newcommand{\textoverline}[1]{$\overline{\mbox{#1}}$}
+
+\newcommand{\hp}{\hspace{1cm}}
+
+\newcommand{\const}{\textrm{const}}
+
+\newcommand{\del}{\partial}
+
+\newcommand{\pdif}[2]{ \frac{\partial #1}{ \partial #2} }
+
+\newcommand{\pderiv}[1]{ \frac{\partial}{ \partial #1} }
+
+\newcommand{\comment}[1]{}
+
+\newcommand{\equations} [1] {
+\begin{gather*}
+#1
+\end{gather*}
+}
+
+\newcommand{\numequations} [1] {
+\begin{gather}
+#1
+\end{gather}
+}
+
+\newcommand{\twovec}[2]{ 
+\begin{pmatrix}
+#1 \\ 
+#2
+\end{pmatrix}
+}
+
+\title{CS 425}
+\author{Aiden Sirotkine}
+
+\begin{document}
+
+\pagestyle{fancy}
+\maketitle
+\tableofcontents
+\clearpage
+
+\chapter{CS425}
+The systems are distributed. I'm super interested to see how I cope with 
+being a part time student 
+
+\section{Cloud Computing}
+\subsection{The Fundamentals}
+AWS, Google Compute Engine, Microsoft Azure. 
+
+AWS: S3 = Simple Storage Service- store datasets. Cost per Gb
+
+Amazon EC2 = Elastic Compute Cloud- virtual machines cost per CPU hour.
+
+\subsection{What is a cloud?}
+\begin{itemize}
+    \item
+    a cluster of servers 
+    \item
+    a supercomputer
+    \item
+    a datastore 
+    \item
+    superman
+    \item
+    all of the above
+\end{itemize}
+
+A good definition of a cloud is lots of storage with compute cycles nearby. 
+
+A single-site cloud is a datacenter 
+\begin{itemize}
+    \item
+    Compute nodes on racks
+    \item
+    switches connected to the racks 
+    (in a tree structure where the computers/racks are the leaves)
+    \item
+    network topology
+    \item
+    storage
+    \item
+    front-end
+    \item
+    software services (AWS)
+\end{itemize}
+
+\subsection{History of Cloud Computing}
+1940s:
+ILLIAC and ENIAC technically count as datacenters. 
+
+1970:
+There was lots of time sharing and data processing industries done 
+through punchcards (lol)
+
+In the 80s we got PCs and the beginning of grids and clusters. and in the 2000s we got peer-to-peer 
+systems. 
+
+Modern datacenters look very similar to the 1960s (with much larger compute and different tasks)
+
+Bittorrent counts as a peer-to-peer system.
+
+\begin{itemize}
+    \item
+CPU compute doubles every 18 months. 
+    \item
+Storage doubles every 12 months 
+    \item
+bandwidth doubles every 9 months 
+\end{itemize} 
+
+\subsection{What's New Today}
+\begin{enumerate}
+    \item
+    Massive scale
+    \item
+    On-demand access
+    \item
+    Things are data-intensive now
+    \item
+    New cloud programming paradigms
+    \begin{itemize}
+        \item
+        MapReduce/Hadoop
+        \item
+        NoSQL/Cassandra/MongoDB
+        \item
+        Many accessible and open-source solutions
+    \end{itemize}
+\end{enumerate}
+
+In 2010, most big tech companies has \~100k machines at most
+
+\begin{center}
+    PUE 
+    =
+    Facility Power 
+    /
+    IT Power
+\end{center}
+
+\begin{center}
+    WUE 
+    =
+    Water Usage 
+    /
+    IT Equipment Energy
+\end{center}
+
+\subsection{New Aspects of Clouds}
+
+On-Demand Access: pay what you use. Very little up-front costs.
+
+\begin{itemize}
+    \item
+        HaaS = Hardware as a Service 
+
+        You get your own hardware machines. Not very secure.
+
+    \item
+        IaaS = Infrastructure as a service 
+
+        You get a virtual machine. The name scheme isn't agreed upon 
+    \item 
+        PaaS = Platform as a service. Google AppEngine. You get a software platform 
+        with computing and storage infrastructure.
+    \item
+        SaaS = Software as a Service. Google Docs. MS Office, etc.
+\end{itemize}
+
+Computation-Intensive Computing require supercomputing and is High-Performance Computing (simulations)
+
+Data-Intensive Computing requires very large data sets being read or generated. Data is stored in datacenters with 
+compute nodes nearby, but less strong. 
+
+CPU utilization is no longer the most important data point of computing services. 
+
+New cloud programming paradigms mean you can run highly parallel programs on the cloud very quickly/easily. 
+MapReduce (Google, Amazon) and Hadoop (Yahoo, Facebook). 
+
+Cassandra is 2400 faster than MySQL. NoSQL is also used now. 
+
+
+\subsection{Economics of Clouds}
+You can buy a whole data center for a private cloud or outsource and use a public cloud 
+
+You need 128 servers with 1024 cores each and 524 TB of data (UIUC CCT specs)
+
+outsourcing: 0.12\$ per GB month and 0.10\$ per CPU hour -$\>$ about 136K 
+
+to own the whole thing: storage = 349K / month and total is 1.555 million per month
+
+If you need that much storage for over 5.55 months then owning is better. 
+
+If you need that much compute for over 12 months then owning is better.
+
+cloud computing is great for startups, less great for big companies. 
+
+\section{Clouds are Distributed Systems}
+\subsection{A cloud IS Distributed Systems}
+
+Cloud has hundreds of thousands of machines in the datacenter and millions of machines accessing it. 
+The servers communicate with each other, and the clients communicate with the servers. 
+
+servers communicating with each other is a distributed system- cluster 
+
+Clients communicating with the servers and each other are also distributed systems. 
+
+peer-to-peer systems like BitTorrent are distributed systems. 
+
+\begin{enumerate}
+    \item
+    Masive Scale: many servers
+    \item
+    on demand
+    \item
+    data intensive
+    \item
+    new paradigms
+\end{enumerate}
+
+These are \textbf{all} distributed systems.
+
+Nicknames for distributed systems include peer-to-peer, grids, clusters, timeshared computers.
+
+The core concepts of distributed systems stay the same (Lamport Timestamps). There will be new nicknames for distributed systems. 
+
+\subsection{What IS a Distributed System}
+What is an operating system (OS)? All usable devices have one. It is a user interface to hardware with abstraction, resource management, and network communication. 
+
+FOLDOC is the Free Online DIctionary of Computing, which has a big obnoxious definition of OS.
+
+Humans interacting with each other is NOT a distributed system. 1 machine is also not a distributed system. 
+
+FOLDOC defines it as a collection of machines whose distribution is transparent 
+such that the system appears as one machine. This is in contract to a network where the user is away that there are several machines, and their functionality is not transparent.
+
+This is \textbf{wrong}. The internet is a distributed system, but doesn't act like one machine. And peer-to-peer systems are distributed, but don't have client-server organization. 
+
+We need a better definition because we want to know the algorithms that make them run. 
+
+A working definition is: 
+
+A distributed system is a collection of entities, each of which is autonomous, programmable, asynchronous, and failure-prone, and which 
+communicate through an unreliable communication medium.
+
+Entity=a process on a device.
+
+Communication medium = wired or wireless network. 
+
+Distributed systems have a myriad of problems that need solving. 
+\begin{itemize}
+    \item
+    P2P
+    \item
+    Infrastructure 
+    \item
+    Storage
+    \item
+    Programming
+    \item
+    Coordination
+    \item
+    Concurrent Control
+\end{itemize}
+
+Failures are the norm for distributed systems. Everything needs to be scalable. Machines are asynchronous. Programs should run 
+concurrently. These all make life harder. 
+
+Core concepts include 
+\begin{itemize}
+    \item
+    Gossip 
+    \item
+    Membership
+    \item
+    Distributed Hash Tables
+    \item
+    P2P systems 
+    \item
+    Key-valye NoSQL stores
+\end{itemize}
+
+\subsection{MapReduce}
+Consider a word count function for a large set of text.
+
+A map processes individual records and turns it into key value pairs.
+Map tasks can be parallel processed super easily (key, 1 for every word). 
+
+Reduce merges all the key value pairs on a per-key basis. Keys are 
+partitioned to reduce tasks so the same keys are processed together. 
+(key, sum of all its instances).
+
+partitioning is done with hash partitioning 
+\begin{center}
+    Reduce number 
+    =
+    hash(key) 
+    mod 
+    number of reduce servers
+\end{center}
+
+MapReduce was first made by Google and they wrote a paper. 
+
+Hadoop is an open source MapReduce algorithm. 
+
+\subsection*{Example: Grep}
+Grep- Given a large set of files, find all lines that match a pattern. 
+
+The Map emits a line if it matches the pattern for all line (very parallelizable). 
+
+The Reduce term copies the intermediate data to output (can be batched easily).
+
+\subsection*{Example: Reverse Web-link graph}
+input = web graph. output is all the pages that link to a page for one page 
+
+Map = inputs, outputs 
+
+Reduce = outputs, list(sources)
+
+\subsection*{URL Access Frequency}
+Map = URL, 1 
+
+Reduce to return URL, count 
+
+Use mapreduce a second time to sum up all URL counts for all URLs and then does URL count / total to get frequency.
+
+\subsection*{Sorting}
+map = (key, value), (value, \_)
+
+reduce = (key, value), (key, value)
+
+This basically does nothing because map and reduce are already sorted (quick sort and merge sort).
+
+\subsection{MapReduce Scheduling}
+The user just makes a map function and reduce function and then submits the job and calls it a day. 
+
+The cloud has to figure out how to parallelize the map and reduce functions and how to transfer the maps to the reduce.
+
+If the reduce function starts before all maps are finished, the result might not be right.
+
+DFS = distributed file system. 
+
+the map maps the DFS to servers for each each which are then each reduced independently and re-written to the DFS.
+
+\subsection*{YARN}
+Yet Another Resource Negotiator.
+
+treats each server as a collection of containers (some CPU and memory per container)
+\begin{itemize}
+\item
+Gloabl Resource Manager does scheduling
+\item
+Per-server Node Manager does the daemon and specific functions
+\item
+per-applocation Application Master does container negotiations and detects task failures.
+\end{itemize}
+
+\subsection{Faults Tolerance}
+Most common failure is server failure- node manager, tasks, resource manager, potentially application master all running on servers.
+
+\begin{itemize}
+\item
+If a server fails, the RM lets the AMs know so they can fix it. 
+\item
+THe NM keeps track of all tasks at its server to be able to be able to restart them. 
+\item
+The AM heartbeats to the RM so the RM can restart it if it dies. 
+\end{itemize}
+
+\subsection*{Stragglers}
+The slowest machine slows down the entire job because reduce can't begin until every map is done and the job isn't complete 
+until every reduce is done.
+
+We keep track of the progress of each task, and if one is way behind, we perform \textbf{Speculative Execution}, where another node starts the exact same 
+task and they race to the finish line.
+
+\subsection*{Locality}
+file system stores 3 replicas of each block on multiple racks (2 on same rack, 1 on different).
+
+MapReduce tries to schedule map tasks on 
+\begin{enumerate}
+    \item
+    machine that contains a replica
+    \item
+    same rack as input
+    \item
+    anywhere
+\end{enumerate}
+
+\subsection{Interview with Sumeet Singh}
+Cloud director something something at Yahoo.
+
+\chapter{Gossip, Membership, and Grids}
+These are building bloks for distributed systems. 
+
+\begin{itemize}
+    \item
+    Gossip or Epidemic Protocols
+    \item
+    Failure detection and Membership Protocols
+    \item
+    Grid Computing
+\end{itemize}
+
+\section{Multical Problem}
+Imagine a group of nodes (each are a network process). They need to be able to talk to each other. 
+Broadcast is sending that information to everyone- multicast is just sending to a group of nodes. 
+
+\begin{itemize}
+    \item
+    Nodes crash
+    \item
+    Packets drop
+    \item
+    thousands of nodes
+\end{itemize}
+
+Multicast needs to be fault-terant and scalable.
+
+\subsection{Centralized Approach}
+use a for loop to sequentially send everything the same packet (UDP or TCP (better) packet).
+
+
+
+\begin{itemize}
+    \item
+    High overhead.
+    \item
+    Low fault tolerance (if loop fails half way through, much information is lost)
+    \item
+    High latency
+\end{itemize}
+
+\subsection{Tree Based multicast}
+one node sends packet to branch, each branch sends to other branches, etc. 
+
+\begin{itemize}
+    \item
+    Tree needs to be set up
+    \item
+    If a low branch fails, information is lost
+    \item
+    problems
+\end{itemize}
+
+Acknowledgement = ACK 
+
+Negative Acknowledgement = NAK 
+
+ACKs and NAKs are used to determine if multicasts are not received.
+
+\subsection*{ Scalable Reliable Multicast (SRM)}
+
+uses NAKs with random delays and exponential backoff
+
+\subsection{Reliable Multicast Transport Protocol (RMTP)}
+Uses ACKs
+
+\subsection{The Gossip Protocol}
+\subsection*{Push Gossip}
+A node periodically sends a message to $b$ random targets. 
+
+Those targets are then "infected" which means it periodically sends the message to $b$ more targets. 
+The message then spreads forever.
+
+\subsection*{Pull Gossip}
+All nodes send gossip queries for unheard messages and then get a response of new messages.
+
+There exist hybrid gossip models.
+
+\subsection{Gossip Analysis}
+Specifically push gossip is 
+\begin{itemize}
+    \item
+    lightweight 
+    \item
+    spread multicasts quickly
+    \item
+    is fault-tolerant
+\end{itemize}
+
+Gossip branches from epidemiology math but basically its an exponential process. 
+
+blah blah blah math math math it works well these are the most trivial derivations in the world. 
+
+\subsection{Gossip Implementations}
+\begin{itemize}
+    \item
+    email and database transactions (Clearinghouse and Bayou)
+    \item
+    refDBMS system
+    \item
+    Bimodal multicast
+    \item
+    Sensor networks
+    \item
+    AWS EC2 and S3 Cloud
+    \item
+    Cassandra key-value store for membership lists
+    \item
+    Usenet NNTP (Network News Transport Protocol)
+\end{itemize}
+
+
+\section{Membership}
+\subsection{What is a Group Membership List}
+Failures are happening all the time just based on the sheer number of computers with independent failure chances. 
+We need a failure detector. 
+
+The type of failures at Crash-stop/Fail-stop process failures: When it fails, all code stops and no recovery can be done by one node from itself. 
+
+Membership List: List of all processes in everything that have not failed. Then when a node fails, we detect it and then send that information to the membership list. 
+
+All of this has to be done in a distributed manner. All you really need is a list, a failure detector, and a way to send information around.
+
+\subsection{Failure Detectors}
+there is not a single thing we can do about pj crashes. 
+
+\subsection*{Completeness}
+Detects all failures
+
+\subsection*{Accuracy}
+Never incorrectly identifies a failure. 
+
+Absolutely impossible to have a detector that does both perfectly. 
+
+\subsection*{Modern Detectors}
+Completeness is always guaranteed 100\% no matter what. Accuracy is what is sacrificed. This is the solution because sending a process to a dead node is problematic, while restarting 
+a working node is harmless but just a waste of time. 
+
+You need the detector to be fast- low time until some process finds the failure. 
+
+The detector needs to be scalable to the number of processes- equal load on each member in the group and low overall network message load. 
+
+\subsection*{Heartbeating}
+each node sends an incrementing number. There are a million ways to send/receive a heartbeat sequence.
+
+All-to-all heartbeating ensures 100\% completeness.
+
+\subsection{Gossip-Style Membership}
+Regular all-to-all heartbeating is complete, but has a low accuracy is one node is bad at receiving messages.
+
+To fix this, nodes gossip their membership list and merge their list to the one received row by row.
+If a heartbeat has not increased for $T_{fail}$ seconds, the member is considered failed, and then after $T_{cleanup}$ seconds, the entry is deleted.
+
+$T_{cleanup}$ is needed so dead nodes do not get ping ponged around each other without ever being removed.
+
+\subsection{Ideal Failure Detector}
+The important properties of a failure detector are 
+
+\begin{itemize}
+    \item
+    Completeness
+    \item
+    Accuracy
+    \item
+    Speed
+    \item
+    Scale
+\end{itemize}
+
+I didn't pay attention but it literally only yapped about all-to-all heartbeat 
+
+\subsection{Another Probabilistic Failure Detector (SWIM)}
+Use pinging instead of heartbeats. Send out a ping, receive an ACK, all good. If no ACK, ping again with an indirect path of $k$ nodes. If the indirect path never gets a ping back 
+we assume the node failed.
+
+blah blah blah math math detection time on average. 
+
+round-robin pinging means each ping just pings the next member in the list, with the list getting randomized after each traversal. 
+
+\subsection{Dissemination and Suspicion}
+Dissemination of failures is difficult with high-failure systems. 
+
+\begin{itemize}
+    \item
+    multicast is unreliable
+    \item
+    point-to-point information is expensive
+    \item
+    infection-style dissemination might be the move.
+\end{itemize}
+
+The time to find a detection is $2N - 1$ at the absolute worst with SWIM style infection detection, and the O($\log(N)$) for dissemination of information.
+
+\subsection*{Suspected State}
+The state after a ping is not received, but we aren't sure a process is failed. After a timeout with no sign of life, a process goes from suspected to failed. If a process repeated goes from alive 
+to suspected back to alive, it has an incarnation number that increments when it switches to alive and is disseminated with that message.
+
+\subsection*{Wrap up}
+failure is the norm, 
+
+Ring and Gossip style failure detection are the main algorithms
+
+\section{Grids}
+\subsection{Grid Applications}
+Rapid Atmospheric Modeling System (Colorado State)
+
+Uses some magic to make weather predictions with High-Performance Computing (HPC).
+
+Workstations and clusters can all work together as a grid that can be accessed by distributed computing algorithms. 
+
+Some jobs are subsequent and some jobs are mutually exclusive (can be parallelized into tasks). 
+
+Given jobs consisting of tasks, how do you distribute tasks over all available resources in a grid?
+
+\subsection{Grid Infrastructure}
+Intrasite protocol (HT (high throughput)Condor) is responsible for 
+
+\begin{itemize}
+    \item
+    Allocation 
+    \item
+    Scheduling
+    \item
+    Monitoring
+    \item
+    Distribution and Publishing
+\end{itemize}
+
+HTCondor allows workstations to be used for distributed computing while not being used by a person. When a person uses the workstation, the task is 
+either killed or rescheduled.
+
+Globus is a protocol that runs between sites (inter-site) that determines external site allocation and can communicate with intrasite protocols.
+
+\subsection*{Globus Alliance}
+Between many universities, labs, companies. 
+
+Standardized software (open source).
+
+GridFTP, GRAM5, RLS, XIO, GSI are components of Globus.
+
+\subsection*{Security Issues}
+\begin{itemize}
+\item
+Grids are federated i.e. no single entity controls all the infrastructure, so it needs to be both secure and decentralized. 
+\item
+Single sign-on: job set should require once-only user authentication. 
+\item
+Mapping to local security (Kerberos, Unix)
+\item
+Delecation to credentials inherited by children/subcomputations. 
+\item
+Community authorization by third parties. 
+\end{itemize}
+
+Are grids and HPC converging towards clouds? 
+
+Compare Globus and Openstack. 
+
+\subsection{Interview with William Gropp}
+UIUC CS Professor, scientist at Argonne National Lab and Yale. HPC guy. 
+
+HPC is expensive. Performance is important, so algorithms and nodes are well coordinated relative to default cloud computing. Cloud computing is less 
+frequently coordinated and requires less control, but they use similar infrastructure. Made MPI (message passing(?) interface).
+
+\chapter{Peer to Peer Systems}
+Gnutella, Napster, Chord, Pastry
+
+Latter is a pre-curser with NoSQL.
+
+\subsection{Introduction}
+distributed systems that focused on scalability with regards to the number of nodes. They use key-value stores like Cassandra.
+
+\subsection*{History}
+Napster was originally made to download music online, but it was sued. Now Napster has a paid service.
+Gnutella is used in limewire which I have heard of. 
+
+widely deployed systems are Napster, Gnutella,Pasttrack, BitTorrent. There are other P2P systems with provable properties.
+
+\subsection{Napster}
+Each user runs a Napster client (peer). When a file is uploaded, it's uploaded to the client. Internal servers hold directory information. 
+When a search is made, a query goes to the internal servers to find the directory, and then the file is fetched directly from the peer. 
+
+Not secure at all and central server was a bottleneck. npaster was declared responsible for copywright infringement, and it was then replaced by Gnutella (limewire).
+
+\subsection{Gnutella (limewire)}
+First fully distributed P2P system. Eliminate the servers and use the clients to search and retrieve queries. Clients act as servers and are called \textbf{servents}. 
+
+Released by AOL initially, but then removed. 
+
+There is an overlay graph between peers such that connected peers know each other's ip address and can talk to each other.  
+
+\begin{itemize}
+    \item
+    Query
+    \item
+    QueryHit
+    \item
+    Ping
+    \item
+    Pong (contains address of another peer)
+    \item
+    Push (initiate file transfer)
+\end{itemize}
+
+Gnutella had a specific message header format that contained a bunch of random data before the payload (time to live, etc.).
+
+Queries contained a minimum speed and search criteria (key words).
+
+When a query is sent, it's sent to its neighbors, who then check themselves and then send it to all their other neighbors whom didn't send them the query, 
+queries are ttl (time to live) restricted. When a matching file is found, a QueryHit message is sent 
+
+number of hits, port, ip address, speed, file results, servent id 
+
+QueryHits are reverse-routed, so it jumps backwards to the peer that this received the query message from.
+
+Each peer maintains a list of recently received messages to to avoid duplicates. 
+
+Queries are forwarded only once. 
+
+The Requester choose the "best" QueryHit responder and then initiates an HTTP request directly to the responders ip+port.
+
+People use HTTP because it works the best and everyone knows it, and then a Push message is sent. 
+
+servent id, file index, ip address (of requesting peer), port
+
+Then a TCP connection is made and the file is sent. 
+
+The the requestor is behind a firewall then Gnutella gives up.
+
+\subsection*{Ping Pong}
+Ping has no payload 
+
+Pong is the response for membership lists 
+
+port , ip address, number of files shared, number of KB shared 
+
+P2P systems have a very high rate of churn, so the pings are necessary to keep the valid available neighbors.
+
+The Ping Pongs use to consume 50\% of traffic, but now they are multiplexed. Pongs and popular searches can be cached instead of forwarded out all the time. 
+Some peers just have low bandwidth, in which a central server might be useful. 
+
+FastTrack is a good fix. 
+
+A freeloader is a user that only downloads and never uploads. Flooding query messages causes traffic (structured P2P systems fixes this (Chord System)). 
+
+\subsection{FastTrack and BitTorrent}
+\subsection*{FastTrack}
+mix of Gnutella and BitTorrent. Proprietary (owned by Kaaza). Some nodes are super nodes (faster) stores a directory listing with file names and peer pointers. Peers are selected based on 
+participation levels; more sophisticated Reputation schemes have been invented. 
+
+\subsection*{BitTorrent}
+Has peers and trackers. When a peer downloads a file, it downloads blocks of the file from many different peers. Blocks are uploaded concurrently, but they are "choked" so that only 
+5 neighbors are sent file uploads at a time (reduces traffic).
+
+\subsection{Chord}
+Academic P2P system. Distributed Hash Table (keys and buckets (nodes) with objects (files)). Fault tolerance become an issue, need leaving nodes to not mean losing data. 
+Ideally file transfers should be local-ish. 
+
+Chord is the first P2P system that makes insert, lookup, delete fast enough in terms of O(N) to call it a hash table. 
+
+Napster is O(1) for memory, lookup latency (O(N) at the server (idk what this means)), \# messages for a lookup. Gnutella is O(N) for memory, lookup, \# messages for a lookup. 
+
+Chord makes everything O(log(N)) which is functionally constant without having central nodes like Napster.
+
+Each node selects its neighbors in an intelligence fashion.
+
+\begin{enumerate}
+    \item
+    hash the peer's ip address (SHA-1)
+    \item
+    truncate it to $m$ bits (peer ID between 0 and $2^m - 1$)
+    \item
+    not unique but very unlikely conflicts
+    \item
+    map peers to one of $2^m$ logical points on a circle (mod circle)
+\end{enumerate}
+
+successors should have the smallest peer id greater than $n + 2^i (\mod(2^m))$ for the $i$th circle with $m$ total peers. 
+
+Given a uniform hash function and large files, some peer numbers will store about double the number of files as others (cousera question), and I do not know why. 
+
+At node $n$, send query for key $k$ to largest successor/entry $<= k$. If none exists, send to successor. Search takes $O(\log(N))$ time because it's kind of like a binary search.
+(key 120 goes to node 132)
+
+Insertion is also $O(\log(N))$ for the same reason. This only is not true if there are failures that have not been caught.
+
+\subsection{Failures in Chord}
+If an intermediate node fails and the other peers have not been updated, then the query can be lost. Nodes can have $r$ successor entries. $r = 2 \log(N)$ maintains lookup 
+correctness. 
+
+P2P systems can have high churn (25\% to 100\%). Peers and fingers need to be updated. There is a stabilization algorithm with $O(\log(N) * \log(N))$ and it takes $O(N^2)$ stabilization 
+rounds. The high churn also leads to high key copying and high bandwidth used for stabilization.
+
+Because hashing can be non-uniform, some nodes can be read as virtual nodes, which increases load balancing. 
+
+Cassandra, Riak, Voldemort, DYnamoDB all use Virtual Ring and Consistent Hashing.
+
+\subsection{Pastry}
+Academic P2P from Microsoft and Rice University. 
+
+Assign ids to nodes with hashing like Chord. 
+
+Use a \textbf{Leaf Set} where each node knows is successors and predecessors. Routing tables use prefix matching which is $\log(N)$ and has short hops in the underlying network. 
+When a peer needs to route to a different node, it fowards to the neighbor with the largest matching prefix (binary name). 
+
+Since shorter prefixes have more candidates, it means they are much closer to you can the longest candidates. The first hops are the shortest and the last hops are the longest, but the query path 
+is always short.
+
+Chord and Pastry are very similar and both faster than Gnutella due to the magic of hashing. 
+
+\subsection{Kelips}
+Constant lookup cost in a Distributed Hash Table. 
+
+Split nodes into "affinity groups" where each node has a neighbor in every affinity group. Every peer in the affinity group has a list of a file and a pointer to it. 
+
+To find a file, you search for the hash and find the affinity group, and then you can access the pointer to the file path directly. Meta-information is replicated enough to make it that you 
+can get information from any of your neighbors in the affinity group. Memory cost is $O(\sqrt{N})$.
+
+Heartbeats are periodically sent out of keep relevant information relevant and get rid of irrelevant files. 
+
+Memory vs lookup cost vs background bandwidth (to keep neighbors fresh).
+
+widely deployed P2P are Napster, Gnutella, Pasttrack (Kazaa, Kazaalite,Grokster), BitTorrent
+
+
+Academic P2P systems with provable properties are Chord, Pastry, Kelips
+
+\chapter{Key-Value Stores, Time, and Order}
+No SQL and whatnot. 
+
+Cassandra, NoSQL storage systemss.
+
+\section{Key-Value Stores}
+A key value store maps a key to a value (wow). Tweet id $\rightarrow$ information about the key. Account numbers, serial numbers, etc.. Distributed dictionary using a 
+distributed hash table (DHT). 
+
+\subsection{Why Key-Value/NOSQL?}
+Regular databases use MySQL and have a structed schema (table) with rows and columns and is queries with SQL. SQL tables are relational databases. Tables are large and unstructured. 
+Very write-heavy and has random reads and writes. Foreign keys are very rarely used. 
+
+Modern databases have to be fast and avoid single points of failure. They need to be cheap and low maintenance and scalable. 
+
+Scaling up = better computer. Scaling out = more computers. Scaling out is usually cheaper and better.
+
+\subsection*{NoSQL}
+Not Only SQL 
+
+get(key) and put(key) 
+
+"tables" are called column families or collections or something silly. Like RDBMS tables, but unstructured.
+
+They also use column oriented storage. Range searches become faster since you only search the singular column. Do not need to fetch other columns.
+
+\subsection{Cassandra}
+Distributed key-value store. Intended to run in a datacenter. Designed at Facebook. Used in many many many important clusters (Netflix).
+
+Use the fact modulo ring from DHTs from the previous lecture to determine what keys are stored in what servers. Routing algorithms are not used, instead it just uses direct queries (i think).
+No finger tables
+
+\subsection*{Data Placement}
+Simple partitioning (hash)
+
+Network Topology (go clockwise around the ring)
+Tfor multi-DC deployments (2-3 replicas per data center (DC))
+
+\subsection*{Snitches}
+maps IPs to racks and data centers. 
+
+can be rack-unaware or topology aware. 
+
+Configured in config file (.yaml)
+
+Other options are available
+
+\subsection*{Writes}
+lock-free and fast. Paritioner is used to send write query to all replica nodes.
+
+Hinted Handoff mechanism- coordinater keep write info until all replicas respond. 
+Per-DC coordinators are elected to coordinate with other DC's. Elections are done with Zookeeper which runs with Paxos (this is stupid).
+
+Writes are done with memtables. Bloom filters are used with memtable is full or old. SSTables (sorted string) are used instead- list of key value pairs sorted by key. 
+
+Bloom filters are fast at checking for existence but have false positives. No false negatives though. 
+
+\subsection*{Compaction}
+merge SSTables together so updates aren't full of bloat.
+
+\subsection*{Reads}
+Coordinator contacts replications. Checks value from multiple replicas for consistency. A row may be split across many SSTables. 
+
+\subsection*{Membership}
+List of all servers in the cluster. Gossip based membership used by/for coordinator. Suspicion with some fancy PHI math 
+\equations{
+    -log(CDF or prob(t_{now} - t_{last})) / \log(10)
+}
+
+Historical inter-arrival time of heartbeats.
+
+RBDMS = relational database. 
+
+Cassandra is way way way way faster that RDBMD's
+
+\subsection{Cap Theorem}
+You can guarantee 2 of three 
+
+\begin{itemize}
+    \item
+    Consistency
+    \item
+    Availability
+    \item
+    Partition-tolerance
+\end{itemize}
+
+Read/writes need to be reliable and quick because 500ms latency = 20\% drop in revenue = millions of dolars. 
+
+Consistency = all nodes see the same data and reads return latest written value. 
+Partitions happen when Internet is disconnected- rack switch outage. Server still needs to function during partitions. 
+
+Partition tolerance is essential, so we have to choose between consistency and availability. 
+
+Cassandra- Available, weakly consistent.
+
+Traditional RDBMS- Consistent, less available or partition tolerant.
+
+Eventual Consistency- system converges to all correct writes everywhere. waves of updated values lag behind latest values but try to catch up. Good during breaks or low-write. 
+
+Basecally Available Soft-state Eventual Consistence (BASE). Cassandra prefers available over consistent. 
+
+Consistency levels: 
+
+\begin{itemize}
+    \item
+    ANY: any server : fastest
+    \item
+    ALL: all replicas: 
+    consistent, but slow
+    \item
+    QUORUM: majority (50\%) one server in majority returns latest write. Faster than ALL but also consistent. 
+\end{itemize}
+
+Reads are done with quorums- waits until majority of nodes match. 
+
+Writes have two flavors: block until quorum is reached or 
+
+Asynchronous: Just write and return. 
+
+R = read replica counter and W = write replica count 
+
+W + R $>$ N and W $>$ N/2 
+
+1, 1 = very few writes and reads 
+
+N, 1 = great for read heavy 
+
+W = N/2+1, R = N/2 + 1 great for write heavy 
+
+1, N great for write-heavy with 1 client mainly. 
+
+Client chooses consistency level for operations. 
+
+QUORUM across all replicas 
+
+LOCAL QUORUM in coordinator's Data Center (DC) 
+
+EACH QUROUM in every DC
+
+as compared to ANY and ALL. 
+
+Cassandra offer eventual consistency.
+
+\subsection*{BASE}
+\begin{itemize}
+    \item
+    Basically Available
+    \item
+    Soft State
+    \item
+    Eventually Consistent
+\end{itemize}
+
+\subsection{Consistency Spectrum}
+spectrum of weak (eventual) to strong (sequential) consistency. Faster vs More Consistent. 
+
+Amazon Dynamo and LinkedIn Voldemort. 
+
+per-key sequential = all operations have a global order 
+
+CRDT (Commutative Replicated Data Types) Commutated writes give the same result (INRIA, France). 
+Servers don't need to worry about consistency because order yields same result.  
+
+Red-Blue consistency: rewrite to separate operations (red and blue) blue ops are commutable and red ops have to be in the same order. 
+
+Causal Consistency: reads must respect partial order based on information flow (Princeton, CMU). Can return one of many differential causally ordered values. 
+
+Linearizability: Each operation is visible to all other clients 
+
+Sequential Consistency: "Reasonable" ordering of operations after the fas.t 
+
+Transaction ACID properties: newer key-value/NoSQL stores (NewSQL)
+
+Hyperdex (Cornell), Spanner (Google), Transaction Chains (Microsoft).
+
+\subsection{HBase}
+Google BigTable was first "blob-based" storage.
+
+Yahoo open-sources it and called it HBase. Major APache project. Facebook uses it. 
+
+
+\begin{itemize}
+    \item
+    Get/Put
+    \item
+    Scan- range queries
+    \item
+    MultiPut
+\end{itemize}
+Perfers consistency of availability.
+
+\subsection*{Architecture}
+Client, zookeeper, HMaster
+
+HregionServer, Hregion, Store MemStore, StoreFile, HFile
+
+HBase Table split into multiple regions: replicated across servers 
+
+ColumnFamily = subset of columns with similar query patterns 
+
+One Store per combination of ColumnFamily + region. 
+
+Memsotre for each store- memory updates. 
+
+StoreFiles for each store: where the data lives. HFile is SSTable from BigTable. 
+
+\subsection*{Consistency}
+Write-ahead Log 
+
+Writes to HLog before writing to MemStore: Helps recover MemStore failures. Replay stale logs and add edits to MemStore. 
+
+
+\subsection*{Cross-DC Replication}
+Master cluster, Slave clusters replicate the same table.s 
+
+Coordination is via ZooKeeper. 
+
+RDBMSs is consistent and offers ACID 
+
+CAP theorem is important 
+
+Key-value stores are distributed and offer BASE. 
+
+eventual consistent. 
+
+Cassandra and HBase are the main user of Key-value stores.
+
+
+\subsection{Consistency Models}
+Contract between distributed system and application. Dictates what results the system can return for operations (reads and writes). 
+System is optimized to meet contract. Application is developed for the contract. 
+
+More consistency means slower reads/writes.
+
+Cassandra offers eventual consistency. Very fast and decently available. Need to resolve conflicts between multiple object versions (bc weakly consistent)- Cassandra uses 
+latest timestamp.
+
+\subsection*{Linearizability}
+each operation is immediately visible to all clients. Ordering matches real time and is global. Concurent processes still result in valid sequences.
+
+\subsection*{Sequential Consistency}
+All operations are totally ordered, but order respects local order of operations at clients. 
+
+
+\subsection*{Causal Consistency}
+no order of operations. Operations must follow partial order based on information flow or causality (someone reading someone elses write means they are causally related).
+Causality is transitive.
+
+Weaker than sequential but way more consistent than eventual. 
+
+\subsection*{Session-based Consistency}
+Monotonic reads- reads cannot go back in time. 
+
+Monotonic writes- writes cannot go back in time 
+
+Read my writes: if a client issues a write then a read, it must see the effects of the write. 
+All the models are available in the presence of partitions. 
+
+Stronger than eventual, weaker than casual/everything else.
+
+\subsection*{Newer Consistency Models}
+CRDTs (Commutative Replicated Data Types)
+
+Data structures in which commutative writes yield the same result. If +1 is your only operation, the data structure if commutative because +2+1 = +1+2. 
+No worries about consistency 
+
+Red-blue consistency. Blue operations are commutative and can be in any order (eventually consistent). Red opearations need to be in the same order (strongly consistent)
+
+Bounded staleness huarantees data lags are below a certain bound 
+
+Probabilistically bounded staleness uses both version order and time. 
+
+\subsection*{How Choose}
+Choose the lowest consistency for your application: get the fastest model. 
+
+\section{Time and Ordering}
+If your watch is 15 minutes late or 15 minutes early, you're either missing the bus or sitting around for 20 minutes. 
+
+People buying airline tickets from a server after a different rack says the flight is full because the servers are not time-synchronized. 
+
+All processes have their own clocks, and there are no bounds on message and processing delays. Asynchronous model. 
+
+Asynchronous Distributed System consists of processes. Processes have states which change with actions (instruction, send, receive). Event is the occurrence of an action. 
+Events have timestamps but timestamps and internal clocks are local for processes. 
+
+Skew = translation difference. Clock Drift = difference in clock frequency. 
+
+non-zero skew = not synchronized. Non-zero drift causes skew. We want skew=0.
+
+Clocks must be synchronized in accordance with maximum drift rate MDR. MDR between 2 clocks with similar MDRs is MDR * 2. 
+
+\subsection*{How Often }
+Acceptable skew M means synchronize every $M / (2*MDR)$ time units.
+
+\subsection*{External vs Internal}
+synced to UTC time source (external) vs making clock skews under a bound D (internal)
+
+Internal syncing does not imply external syncing.
+
+\subsection{Cristians Algorithms}
+Regular external time syncing to server S is inaccurate because there is message latency in the syncing process. 
+
+Predict the clock error using the round trip time. Set the time to half way between the bounds of the error. 
+
+Allowed to increase clock value but should never decrease it. Increases and decrease clock speed. Take multiple readings to average the error. 
+
+\subsection{NTP}
+Network Time Protocol
+
+CLients are leaves of a tree, and branches synchronize to their parents. Clocks are set with silly offsets in all sorts of time change query times. Error is bounded by round trip time. 
+
+There always seems to be an error in clock synchronizing, but we still want timestamps. 
+
+\subsection{Lamport Timestamps}
+Use causality. As long as timestamps obey causality, the actual number on the timestamp is less important. 
+
+Proposed y Leslie Lamport in the 1970s and almost all distributed systems use logical ordering. 
+
+\begin{enumerate}
+    \item
+    a follows b if time(a) is before time(b)
+    \item
+    if p1 sends $m$ to p2 then send is before receive
+    \item
+    transitive property (a before b and b before c then a before c)
+\end{enumerate}
+These are the only three rules of the ordering. Not all events are related to each other. 
+
+Timestamps are assigned with local integer counter. Counter is increments when sends or instructions happen. Receive messages update the counter as well to obey causality of when the send happened.
+
+Events that don't have causality are concurrent if they have the same integer counter. Lamport timestamps between two events do not guarantee causality, but Lamport Timestamps always obey 
+causality. You can't tell was timestamps are concurrent vs causal. 
+
+\subsection{Vector Clocks}
+Use key-value store like Riak. Each process has a vector of integer clocks with $N$ elements for $N$ processes. 
+
+Instruction or send message sent at process $i$, only $i$th element of vector clock is incremented. On receiving the message, the clock is update by either increment or the max of the $i$th 
+element. 
+
+Obey causality. Two events are causal if there exists $1 \leq j \leq N$ and $VT_1[j] < VT_2[j]$. Two events are concurrent if not all elements $VT_1 \leq VT_2$ and not all elements $VT_2 \leq VT_1$.
+
+Vector timestamps let you identify concurrent events, but they take more space per process. 
+
+\chapter{MIDTERM 1 STUDY GUIDE}
+\begin{itemize}
+    \item
+Distributed systems definition
+    \item
+    ACID and BASE 
+    \item
+    nodes, racks, servers, datacenters 
+    \item
+    Gossip (push and pull)
+    \item
+    Membership lists
+    \item
+    algorithms
+    \item
+    KNOW HOW TO DERIVE THE O(N)
+    \item
+    distributed data structures 
+    \item
+    BitTorrent, applications
+    \item
+    Databases (SQL, NOSQL), Cassandra
+    \item
+    Timestamps, ordering, causality
+    \item 
+    MAP REDUCE (aka Hadoop)
+    \item 
+    HaaS, SaaS, IaaS, PaaS, etc
+    \item 
+    Hash functions
+    \item 
+    Bloom filters
+    \item 
+    YARN
+    \item 
+    Fault Tolerance
+    \item 
+    Consistency
+    \item 
+    Multicast
+    \item 
+    Heartbeats
+    \item 
+    Completeness vs Accuracy (gossip)
+    \item 
+    pings/acks
+    \item 
+    SWIM
+    \item 
+    Dissemination, Suspicion
+    \item 
+    Grids
+    \item 
+    Peer to Peer Systems
+    \item 
+    Chord
+    \item 
+    Finger Tables
+    \item 
+    Kellips
+    \item 
+    Key-Value Stores/NoSQL
+    \item 
+    Snitches
+    \item 
+    Quorum
+    \item 
+    Memstores, SSTables, all that 
+    \item 
+    Cristian's algorithm
+    \item 
+    Data center cost electric stuff
+\end{itemize}
+
+
+\subsection{Distributed System Definition}
+A distributed system is a colection of entities, each of which is autonomous, 
+programmable, asynchronous, and failure-prone, which communicate unreliably.
+
+\subsection{ACID and BASE}
+
+\begin{itemize}
+    \item
+    Basically Available
+    \item
+    Soft-state
+    \item
+    Eventual consistence.
+\end{itemize}
+This is how key-value databases work that prioritize speed
+
+\begin{itemize}
+    \item
+    Atomicity
+    \item
+    Consistency
+    \item
+    Isolation
+    \item
+    Durability
+\end{itemize}
+This is how regular SQL relational databases are where the database is a table 
+with an index that corresponds to a bunch of properties
+
+\subsection{CAP Problem}
+Consistent, Available, and Partition tolerant
+
+\subsection{PARTITION TOLERANCE IS ESSENTIAL}
+This means that all distributed databases choose between consistency and availability 
+for 2nd and 3rd.
+
+\subsection{Economics of Clouds}
+PUE = facility power / IT power 
+
+WUE = water usage / IT equipment energy
+
+\subsection{Vector Timestamps}
+Two elements are causally related if there is at least 1 element that is less 
+than another, and all the rest of the elements are less than or equal to. It's 
+basically the same as if they're all $\leq$ because I don't know if it's possible 
+to have 2 processes with the exact same vector timestamp. The big thing is they are 
+not causally related if 1 item is greater and another is lesser.
+
+two events are \textbf{concurrent} if there exists some $V_1 > V_2$ and some 
+$V_2 > V_1$
+
+\subsection{Hadoop}
+Map is parallelized to convert a key into a value without any external input. 
+Map is parallelizable across all processes/inputs
+
+Reduce takes all the outputs from 1 unique key and gives you a useful result. 
+Reduce is parallelizable across all unique keys.
+
+Hadoop uses YARN: Yet Another Resource Negotiator. 
+\begin{itemize}
+    \item
+    Server is a collection of containers each with
+    \item
+    per-job Application Master (AM) does the job and detects failures.
+    \item
+    Global Resourcec Manager (RM) the delegates tasks
+    \item
+    Per-server Node Manager (NM) 1 per node that does server functions
+    \item 
+    Map tasks read from HDFS, but writes to its local file system/regular
+    \item 
+    Reduce tasks read the map output from the normal file system, 
+    but sends results back to HDFS.
+\end{itemize}
+
+The file systems are the way that they are because Map and Reduce are both 
+in distributed systems, so for them to see any data, that data must also be in the 
+DS in blocks. The map processes take the blocks, do their magic, and return to 
+their local server. The reduce tasks grab the map output from the servers, do 
+their magic, and then put it back in the HDFS so the results can be used in the 
+system.
+
+\subsection{MapReduce Fault Tolerance}
+\begin{itemize}
+\item
+Server fail: NM heartbeats to RM, and RM tells the AMs of a failure. 
+\item
+Task fail: AM also heartbeats to RM, which restarts AM on failures.
+\item
+RM fail, use a backup and load a secondary RM.
+\end{itemize}
+
+Speculative execution: if a node is slow, run the same task on a different node 
+and use the fastest result. 
+
+Because clouds are hierarchical: MapReduce tries to schedule tasks in the same 
+machine as an input replica, then the same rack, then just anywhere. 
+
+1.128.128.1 = datacenter.server.rack.node?
+
+
+
+\subsection{Grids}
+\begin{itemize}
+    \item
+big clusters of separate machines (citizen science)
+    \item
+    HTCondor, Globus
+    \item 
+    Globus decides what jobs go to what sites, and then HTCondor or some intra-site 
+    protocol decides what to do with the jobs.
+\end{itemize}
+
+\subsection{Quorum}
+A quorum of replies must be heard before an ack is sent to the origin writer.
+
+Quorums are always over 50\%, which means all clients are connected to a quorum 
+that overlaps with all other clients by at least 1 node. This means when a 
+write quorum is reached, all reads will return the latest write (with no failures),
+because all client quorums will have at least 1 node with the latest write, and the 
+latest write is what is chosen.
+
+\subsection{Cassandra}
+\begin{itemize}
+    \item
+Gossip style membership
+    \item
+full membership lists within servers
+    \item
+No chord-like finger tables
+    \item
+    Suspicion-based failure detector.
+    \item 
+    prefers availability over consistency
+    \item 
+    Uses Memtable with SSTable and Bloom Filter
+\end{itemize}
+
+\subsection{Hinted Handoff}
+If a replica is down, the coordinator writes to all other replicas and keeps 
+the data itself until the replica is back up. If all replicas are down, the 
+coordinator stores the write in a buffer until some come back up. 
+
+Based on the hints, it assumes ownership before handing off. 
+
+\subsection{Hbase}
+\begin{itemize}
+    \item
+    prefer consistency over availability (opposite Cassandra).
+    \item 
+    CLient, zookeeper, HMaster, MemStore, Storefiles, etc.
+\end{itemize}
+
+\subsection{Multicast Problem}
+How to send data from 1 node to all nodes with unreliable communication and failures 
+and not a ton of overhead and fast. 
+
+Heartbeats are sent and received. Pings request Acks, and Acks are the important 
+bit. 
+
+Tree-based multicast just use spanning trees and send info up/down, but they are 
+not fault tolerant. 
+
+\subsection{NAK}
+negative acknowledgement. I forgot these existed. If a node is expecting a ping 
+and receives nothing, it sends a NAK to the root of the tree to repair 
+whatever node failed. 
+
+NAK storms are when a node fails and everyone recognizes it, so a million 
+NAKs are sent all at the same time. 
+
+\subsection{SRM}
+Scalable Reliable Multicast. 
+
+It is tree-based, but uses NAKs to detect failures. 
+
+\subsection{RMTP}
+Reliable Multicast Transport Protocol. 
+
+Uses ACKs to designated receivers that re-transmit multicasts. 
+
+\subsection{Gossip}
+Every once in a while, nodes with information send it to $b$ random other nodes, 
+and then those nodes do the same thing. 
+
+Push gossip sends messages to nodes randomly 
+
+pull gossip sends queries for messages to nodes randomly 
+
+both push and pull gossip are $O(\log(N))$ because it is comparable to a 
+spanning tree traversal. 
+
+Hierarchical topologies exist where 2 clusters can't talk to each other, but they 
+can talk through router with listen probability 1 - 1/n
+
+\subsection{Membership}
+USED FOR FAILURE DETECTION PROTOCOL
+
+to reduce overhead, nodes only talk to a certain group of nodes in their membership 
+list. This way, they don't need to keep track of every single node in the system. 
+Membership lists are updated when a node fails and the info is disseminated. 
+
+Membership lists need both a failure detector and information disseminator. 
+
+\subsection{Failure Detectors}
+\begin{itemize}
+    \item
+Completeness = all failures are detected 
+    \item
+    Accuracy = no false positives
+    \item
+    Speed = time to failure detection = less important
+    \item 
+    Scale = equal small loads on each member = less important
+\end{itemize}
+
+Completeness is always guaranteed, accuracy is optimized with what's left. 
+
+\subsection{Heartbeating}
+nodes listen to heartbeats, and if a heartbeat is no longer sent, the node is 
+detected as failed. 
+
+\begin{itemize}
+    \item
+    Gossip heartbeating is similar to all-to-all but more robust
+    \item
+    Membership lists are gossiped around, and the larger heartbeat counters are 
+    kept. 
+    \item
+    If $T_{\textrm{timeout}}$ seconds pass, a node is failed
+    \item
+    If $T_{\textrm{cleanup}}$ seconds pass, the node is removed from the membership list.
+    \item
+    lower $T_{gossip}$ leads to higher bandwidth but faster dissemination. 
+    \item 
+    if $T_{fail}$, $T_{cleanup}$ increase, the detection time increases
+\end{itemize}
+
+\subsection{Failure Detector Stats}
+All to all heartbeating has a load of N/T and a dissemination time of $T$ units 
+
+Gossip heartbeating has T = $\log(N)$ * constants and a load of $N \log(N)/T$
+
+Gossip heartbeating has a higher load than all-to-all because of repeat messaging 
+to increase accuracy. 
+
+Both have $O(N)$ loads because failure detection is heartbeat gossip based. 
+
+\subsection{SWIM}
+\begin{itemize}
+    \item
+    Scalable
+    \item
+    Weakly consistent
+    \item
+    Infection-style 
+    \item
+    Membership protocol
+\end{itemize}
+
+Failure detector uses pings/acks during a process. If an ack isn't heard initially, 
+a second ping is sent indirectly through other nodes. 
+
+Constant detection time and process load. 
+
+False positive rate is tunable and it is complete within $O(\log(N))$ time.
+
+Tunable false positive rate with the amount of jumps in an indirect ping $K$.
+
+\subsection{Suspicion}
+A time between a 'failure detection' and actually removing the node 
+
+Incarnation \# is the number of times that a node has been labeled suspicious. 
+If a node gets an update with an alive node of a higher incarnation \# that it's own
+number, it automatically makes the node not-suspicious, because the newer 
+incarnation \# means more recent data. 
+
+\subsection{Peer to Peer Systems}
+This one is a doozy. 
+
+\begin{itemize}
+    \item
+    Unstructured: Napster, Gnutella
+    \item
+    Structured: Chord, Pastry
+    \item
+    Focused on scalability above all, used in cloud computing.
+    \item
+    Popular: Napster, Gnutella, Fasttrack, BitTorrent 
+    \item 
+    Academic: Chord, Pastry, Kelips
+    \item 
+Napster, is the first, but oldest P2P system and thus isn't create. Clients 
+are all connected to centralized servers with pointers to certain data. Client 
+then fetches directly from host w/o server. 
+    \item 
+    Gnutella eliminated servers altogether for legal reasons, so clients only 
+    interact with other clients 'peers'. All peers have neighbors, and queries 
+    just traverse neighbors until a file is found. Queries are hit, then a QueryHit is 
+    sent with the file location, then a push is sent to get the file. 
+    Ping Pongs are used to update membership lists.
+
+    Problems include freeloaders and high traffic from just pings. Query flooding 
+    causes excessive traffic as well. 
+    \item 
+    Fasttrack is between Napster and Gnutella, and designates faster machines 
+    as "supernodes" that hold more data and connect more nodes. 
+    \item 
+    BitTorrent splits data into blocks which new peers download. Rarest blocks 
+    (i.e. least replicated) blocks are downloaded first. tit for tat bandwidth 
+    usage to incentive fast data rates. Choking limits the number of neighbors 
+    you can upload to at the same time. 
+    \item 
+    Chord = Academic P2P system: Uses hash tables. $O(\log(N))$ for latency 
+    and memory because of its hash tables. Choose peer neighbors intelligently. 
+    hashing truncates to $m$ bits and $m-1$ nodes in a table. Finger tables 
+    determine membership lists. I think they exist like a binary search algorithm 
+    where nearby members are found fast but very far away members still have fast-ish 
+    traversals.
+    
+    File names are hased and put in closest node with larger number. This means 
+    that the more empty space between node numbers relates to more files in that 
+    larger node. 
+
+    For failure redundancy, nodes can have $r$ successors. Files are replicated 
+    at $k$ successors and predecessors. 
+    
+    When a new peer joins, the predecessor is updated, and the new peer's table 
+    is created from it's successors nodes, and a stabilization algorithm happens 
+    in the background to fix all nodes. This is a high load for churn, but 
+    sometimes file pointers can be used instead of full files to decrease 
+    bandwidth.
+
+    Virtual nodes are used in sparse datasets so that file storage is even with 
+    even hashing and uneven file numbers.
+    \item 
+    Pastry = Academic P2P System: Nodes know their successors and predecessors. 
+    The neighbors are peers matching 1 of its possible $n$ bit prefixes (0*, 01*, 
+    011*, etc)- 1 neighbor per. 
+    They use binary ID's and searching is done with prefix matching. The first hops 
+    are the shortest and the last hops are the longest because there are way more 
+    nodes with 011* than nodes with 101001010101*. Neighbors are selected via 
+    shortest round trip time. $O(\log(N))$ memory and lookup costs. 
+    \item 
+    Kellips = Academic P2P System: $O(1)$ lookup cost. All nodes are split 
+    to $k$ affinity groups, and nodes have full membership lists of their affinity 
+    group as well as 1 node per other affinity group. Lookup is always 1 hop: 
+    go to the 1 foreign contact in the other affinity group, 
+    and that node brings you the correct file directly.  
+
+    Memory cost $O(\sqrt{N})$
+\end{itemize}
+
+Napster is O(1) for load and speed because of its servers while Gnutella 
+is $O(N)$ for load and speed because it's traversing nodes and flooding messages. 
+
+\subsection{NoSQL Databases}
+\begin{itemize}
+    \item
+    Still use rows and columns, but columns are stored together more than rows. 
+    \item
+    Key-value pairs are easy to index. Don't have to fetch the entire table 
+    like RDBMSs (relational database management system)
+\end{itemize}
+
+\subsection{Cassandra}
+Apache Cassandra 
+
+\begin{itemize}
+    \item
+    uses $m$ size chord rings. No finger tables or routing- nodes have full memebrship 
+    lists and queries are sent directly to the correct node. 
+    \item
+    SimpleStrategy: uses hash partitioning for keys to nodes. ByteOrderedPartitioning
+    assigned key ranges to servers 
+    \item
+    NetworkTopologyStrategy: used for multiple Data center deployment. 
+    2-3 keys per Data Center. The first replica is placed by the partitioner and then 
+    you go clockwise until you hit a different rack. 
+    \item
+    x.Datacenter.rack.node 
+    \item
+    Writes have to be lock-free and very fast. 
+    \item
+    Hinted handoff is good for fault tolerance
+    \item
+    one ring per datacenter. Coordinators, zookeeper, Paxos.
+    \item
+    MemTable = on disk
+    \item
+    SSTable or sorted String Table = list of key-value pairs sorted by key
+    \item
+    Bloom filter used to check existence in O(1) time. 
+    \item 
+    Compaction: do all updates at the same time periodically. 
+    \item 
+    deletes are done with tombstones that are then deleted at compaction. 
+    \item 
+    reads are slower than writes. Multiple replicas are contacted, and the most recent 
+    one is pushed. 
+    \item 
+    servers have full membership lists of other servers. 
+    \item 
+    suspicion
+\end{itemize}
+
+\subsection{CAP}
+\begin{itemize}
+    \item
+    Consistency: All nodes have the same data and the most recent data is always 
+    pushed
+    \item
+    Available: Operations are possible all the time and fast
+    \item
+    Partition tolerant: Things still work if 1 server goes down.
+    \item 
+    consistency level of ANY, ALL, ONE, QUORUM. ANY is fastest because it does not 
+    wait on ACKs, ALL is the most consistent. ONE requires at least 1 ACK before 
+    reading or writing to a cache. QUORUM requires a couple ACKs before picking 
+    a read item. 
+    \item 
+    Linearizability means every single node has the exact order of every process. 
+    \item 
+    Sequential COnsistency: All operations are ordered via Lamport Timestamps
+    \item 
+    Causal Consistency: We know what operations change the results of a future 
+    operation and keep those in mind. 
+    \item 
+    CRDT = commutative blah blah - all operations can be unordered and yield the 
+    exact same result.
+    \item 
+    REd-BLue = one color is ordered and the other is not. 
+\end{itemize}
+
+RDBMSs are very consistent, while Cassandra/key-value storage is partiiton tolerant 
+
+Cassandra cares about availability and is weakly consistent.
+HBase cares about consisitency.
+
+soft-state in BASE means it holds alot of info in member instead of a hard (not soft)
+drive.
+
+\subsection{HBase}
+\begin{itemize}
+    \item
+    More consistent, less available than Cassandra
+    \item
+    Store, MemStore, StoreFile, HFile stored in HDFS. 
+    \item
+    Uses timestamps and logs to recover. Zookepper
+    \item
+    Zookeeper, master cluster, slave cluster replicates tables from master cluster. 
+    \item
+\end{itemize}
+
+\subsection{Time}
+\begin{itemize}
+    \item
+    Skew = difference 
+    \item
+    Drift = change in skew over time
+    \item
+    NTP = network time protocol. parent and child send each other messages and 
+    they calculate the latency and correct for it when setting their times. 
+    \item
+\end{itemize}
+
+\subsection{Cristians Algorithm}
+minimum $P \to S$ latency $min1$ and minimum $S \to P$ latency $min2$
+
+bounds are $[t+min2, t+RTT-min1]$ which gives you a range  of 
+\equations{
+    t + min2 - t - RTT + min1 = (min1+min2 - RTT)/2
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\end{document}
+

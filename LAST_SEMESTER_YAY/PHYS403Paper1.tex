@@ -1,0 +1,108 @@
+\documentclass[fleqn]{article}
+\usepackage{geometry}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{multicol}
+\usepackage{blindtext}
+\usepackage{color}
+\usepackage[fontsize=16pt]{fontsize}
+\usepackage{lipsum}
+\usepackage{pgfplots}
+\usepackage{physics}
+\usepackage{mathtools}
+\usepackage[makeroom]{cancel}
+\usepackage{ulem}
+\usepackage{esint}
+
+\geometry{a4paper, margin=2cm} % Set paper size and margins
+\graphicspath{ {../Images/} }
+\setlength{\columnsep}{1cm}
+\addtolength{\jot}{0.1cm}
+\def\columnseprulecolor{\color{blue}}
+\date{February 18th, 2026}
+
+\newcommand{\textoverline}[1]{$\overline{\mbox{#1}}$}
+
+\newcommand{\hp}{\hspace{1cm}}
+
+\newcommand{\comment}[1]{}
+
+\newcommand{\equations} [1] {
+\begin{gather*}
+#1
+\end{gather*}
+}
+
+\title{Experimentally Determining the Speed of Second Sound in Superfluid Helium-4}
+\author{Aiden Sirotkine, Jalen Luke \\ University of Illinois at Urbana Champaign}
+
+\begin{document}
+
+\pagestyle{fancy}
+\maketitle
+
+\section*{Abstract}
+As Helium-4 reaches 2.17 Kelvin, the fluid changes phase into a Bose-Einstein Condensate, 
+where entropy and temperature no longer travel via diffusion. Instead, they travel in waves 
+analogous to sound. This property is called second 
+sound, and it can be used to study macropscopic effects in quantum systems. We use a cryogenic experimental set up to determine the speed of second sound at 
+various temperatures from 1.63K to 2.14K.
+We observe that the speed of second sound increases as temperature decrease in accordance to a quadratic function of temperature. Our experimentally derived speeds range from ~10-20 m/s for the speed of second sound from 1.63K to 2.14K, which matches our current understanding of statistical and quantum mechanics.
+
+\section{Introduction}
+Second sound was first experimentally discovered by Don Misener before it was fully mathematically understood \cite{1935}. When gaseous helium reaches 4.2K, it becomes a liquid, known as helium-I. However, when it reaches 2.17K, scientists notice that a phase change occurs, and it stops boiling from liquid to gas. This new state of matter was labeled a superfluid, and superfluid helium-4 was labeled helium-II.
+
+Lev Landau first develops a mathematical theory behind the properties of helium-II in 1941 
+\cite{}. Helium-II is not just a Bose-Einstein Condensate, but it is instead described by combining a phonon gas that obeys quantum statistics with a roton gas, where rotons are described by Landau as "elementary excitations of the vortex spectrum. A mixture of these two particle gases accurate describes both the low viscosity and high heat capacity of helium-II. 
+
+Second sound is also mathematically discovered by Lev Landau in his theory, for he derives 
+that two 
+speeds of sound must be necessary when describing the interaction between a superfluid and its normal counterpart. The speed of second sound is then experimentally calculated by a number of scientists, but 
+Laszlo Tisza first develops an equation that approximates the speed of second sound in helium-II at any temperature.
+\cite{L. Tisza, C. R. Acad. Sci. 207, 1035 (1938); 207, 1186 (1938)}.
+
+$$
+U_{2}
+=
+26 
+\sqrt{
+    \frac{T}{T_{\lambda}}
+    \left[
+	1 - 
+	\left(
+    \frac{T}{T_{\lambda}}
+    \right)^{5.5}
+    \right]
+}
+$$
+
+This approximate equation, as well as the experimental results gathered by other scientists, are the same results that we are trying to match and verify in this experiment. 
+
+\section{Procedure}
+Much of the procedure for this experiment was setting up the contraption itself, and once 
+our helium was superfluid, data collection was trivial. 
+
+The main device for data acquisition is a cavity five inches long. On one size of the cavity is an AC voltage source that is able to pulse current at variable frequency. On the other side of the cavity is a voltmeter that is able to detect very small changes in voltage. immersed in helium-II, the voltmeter is able to detect the changes in resistance from the slightest tmperature changes. When the AC voltage source is active, the helium-II heats up, and that 
+heat travels as a wave and reflects off the walls of the cavity. When the wave reaches the voltmeter on the other side of the cavity, a change in resistance is able to be observed. 
+This experimental setup utilizes constructive interference in waves to maximize the change in temperature and thus change in resistance measured on the voltmeter. Resistance is maximized when the AC voltage frequency matches the resonant frequency of second sound in the cavity, and we know precisely at what AC voltage frequency resistance is maximized. This enables us 
+to measure the speed of second sound based on the recorded peaks in resistance found in a frequency sweep.
+
+Our measurement device is inside of a cryostat, which needs to be filled with helium-I 
+and brought to superfluid temperature. To start, the cryostat is filled with liquid 
+nitrogen and brought to 77K from room temperature. Once the cryostat is cooled, the liquid 
+nitrogen is removed from the cryostat with pressurized helium. Once the majority of the 
+liquid nitrogen in removed, a vacuum pump is used to remove any liquid nitrogen from the 
+walls of the cryostat via evaporation. After we are confident that all liquid nitrogen is 
+removed from the cryostat, we are able to fill the cryostat with liquid helium at 4.2K. 
+After the cryostat has been filled, the liquid helium will evaporate, decreasing the temperature of the system until equilibrium vapor pressure is reached. We are able to decrease the temperature to as low at 1.6K using a vacuum pump to change the equilibrium vapor pressure. 
+When the desired temperature is reached, we turn off the vacuum pump and turn on the voltmeter in the cavity, as well as the AC current, slowly changing the frequency of the current from 0Hz to 300Hz. Peaks in the 
+measured resistance coincide with when the second sound waves are constructively interfering,so we can calculate the fundamental resonant frequency of the cavity, and thus the speed 
+of second sound at that given temperature.
+
+\section{Results}
+
+\section{Conclusions}
+
+
+\end{document}
+
