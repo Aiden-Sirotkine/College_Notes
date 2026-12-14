@@ -1,0 +1,593 @@
+\documentclass[fleqn]{article}
+\usepackage{geometry}
+\usepackage{enumerate}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{multicol}
+\usepackage{blindtext}
+\usepackage{color}
+\usepackage[fontsize=14pt]{fontsize}
+\usepackage{lipsum}
+\usepackage{pgfplots}
+\usepackage{physics}
+\usepackage{mathtools}
+\usepackage[makeroom]{cancel}
+\usepackage{ulem}
+\usepackage{gensymb}
+\usepackage{graphicx}
+
+\graphicspath{ {../Images/} }
+\setlength{\columnsep}{1cm}
+\geometry{margin = 2cm, right = -0.5cm}
+\addtolength{\jot}{0.1cm}
+\def\columnseprulecolor{\color{blue}}
+\date{Fall 2024}
+
+\newcommand{\textoverline}[1]{$\overline{\mbox{#1}}$}
+
+\newcommand{\hp}{\hspace{1cm}}
+
+\newcommand{\const}{\textrm{const}}
+
+\newcommand{\del}{\partial}
+
+\newcommand{\pdif}[2]{ \frac{\partial #1}{ \partial #2} }
+
+\newcommand{\pderiv}[1]{ \frac{\partial}{ \partial #1} }
+
+\newcommand{\comment}[1]{}
+
+\newcommand{\equations} [1] {
+\begin{gather*}
+#1
+\end{gather*}
+}
+
+\newcommand{\twovec}[2]{ 
+\begin{pmatrix}
+#1 \\ 
+#2
+\end{pmatrix}
+}
+
+\newcommand{\kconst}{
+    \frac{1}{4 \pi \epsilon_0}
+}
+
+\pagenumbering{arabic}% Capital 'R': uppercase Roman numerals
+
+\fancyhf{} % clear existing header/footer entries
+% Place Page X of Y on the right-hand
+% side of the footer
+\fancyhead[R]{Page \thepage}
+
+\begin{document}
+
+    
+\pagestyle{fancy}
+\setlength{\hoffset}{-1.5cm}
+\setlength{\marginparwidth}{0pt}
+
+\section*{Aiden Sirotkine \hfill CS425 HW 3 (November 1st)}
+
+
+\section{}
+You realize that one of the Earth programmers has written an
+algorithm for synchronous consensus (the same as that discussed in class), but
+your data center is asynchronous! Assume messages are reliable but may be
+delayed arbitrarily.
+
+\subsection{i.}
+Identify a step in the round-based synchronous consensus proof
+(discussed in class) that breaks down when the system is asynchronous,
+and explain why.
+
+An important detail of asynchronous systems is that there is no bound 
+to message delays. The synchronous consensus proof requires $f+1$ 
+rounds of multicasting, each of which get resolved before a timeout 
+period. However, because of the nature of asynchronous systems, 
+it is possible for a node to not fail, but still send its multicast 
+outside of the timeout period, thus breaking the consensus 
+algorithm. 
+
+\subsection{ii.}
+Give a counterexample with three processes that illustrates how the
+round-based synchronous algorithm breaks with the asynchronous model
+due to message delays.
+
+Consider 3 processes $P_1, P_2, P_3$ that propose values 
+$1, 2, 3$ respectively. In order to achieve consensus, $P_3$ 
+needs to successfully multicast $3$ to both $P_1$ and $P_2$. 
+In a synchronous system, $P_3$ would either send the messages 
+to both processes or crash and no longer be a part of the consensus 
+algorithm. However, in an asycnhronous system, $P_3$ can successfully 
+send its value to $P_1$, but have an indefinite delay sending its 
+value to $P_2$. If the round ends in finite time, $P_2$ will not 
+agree with $P_3$ because it never received $P_3$'s message despite 
+$P_3$ not crashing and consensus will not be reached, but if the 
+round never ends, consensus is not reached either. 
+
+
+
+
+
+
+
+\newpage
+\section{}
+You see a
+chart of the multicast communications between your spacecraft New Horizons X
+(NHX), Earth station (E), and Saturn (S). If these stations use the Causal Ordering
+algorithm, mark the timestamps at the point of each multicast send and each
+multicast receipt. Also mark multicast receipts that are buffered, along with the
+points at which they are delivered to the application.
+
+\includegraphics[width=20cm, height=10cm]{CS425Hw3_Causal_Ordering_2.png}
+
+
+
+
+
+
+\newpage
+\section{}
+You realize that you should have used total ordering in the
+previous timeline (Q2). Total ordering uses a sequencer, which is a new process
+not included in the three processes shown above. Fortunately for you, while this
+is an asynchronous system, you can assume that (i) the above timeline shows the
+relative physical times of multicast send events, and (ii) the latency between any
+process Pi and the sequencer is zero (note that other process-to-process
+communications still have latency, as shown above). Commander Brand asks you
+to list all messages that will be buffered at each of the processes. Please show
+your full work; don't just give lists or counts of messages.
+
+Total ordering works by delaying deliveries and messages to make 
+sure that ever message is delivered to every process in the same 
+order. In this context, total ordering is entirely absurd and 
+shoehorning this ordering to work is nuts. 
+
+I'm going to use the following total ordering because it results 
+in less delays than some other orderings. 
+
+\begin{center}
+    $E1 \to N1 \to S1 \to E2 \to S2 \to N2 $
+\end{center}
+
+$E1 \to N1$ only requires delaying the delivery of $N1$ in $S$ 
+to after the $E1$ delivery. 
+
+$S1$ gets delivered to $NHX$ all the way at the end, so $E2, N2, S2$
+all have to get delayed until after $S1$ in $NHX$, and then they 
+are delivered in that same ordering after $S1$.
+
+In $S$, the delivery of $S2$ and $N2$ need to be delayed until 
+after $E2$.
+
+$E$ has no delays. 
+
+\includegraphics[width=20cm, height=10cm]{ CS425Hw3_Total_Ordering.png }
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{}
+Suddenly
+you wake up and see that you are looking at the FLP proof discussed in class, as
+well as a potentially buggy Paxos implementation. You are puzzled by a couple
+of things. Can you explain them briefly?
+
+\subsection{i.}
+You don't quite understand how, in Lemma 3, Case II, one can have p'=p,
+especially since the set C is obtained by not applying event e=(p,m)! Can
+you explain this discrepancy?
+
+Just because $e = (p, m)$ is excluded from all configs in $C$ does not mean that $e' = (p, m')$ is excluded because the messages are different.
+The only exclusion is the specific event instead of the process $p$, so no contradictions are made. 
+
+\subsection{ii.}
+It appears that Lemma 3's proof will hold no matter which event e is
+selected for the argument, as long as e is any event that is applicable on
+initial bivalent configuration in the triangle showing set C. Is this true, or
+does e need to have some additional special characteristics?
+
+This is \textbf{false}. $e$ specifically needs to be an event such that $C0 \to e(p, m)$ is 0-valent and $C1 \to e(p, m)$ is 1-valent. If $e$ is such an 
+event that causes its process to only be 0-valent, then it is not a valid event for the proof. The same goes for if it makes all processes 1-valent.
+
+\subsection{iii.}
+The potentially buggy Paxos implementation uses a threshold of N/3+1
+for the Election phase, and a threshold of 2N/3+1 for the Bill phase. Is this
+version safe?
+
+My first worry was that an election quorum under $N/2$ means multiple leaders could be elected, but the lecture says that Paxos covers this. In the bill 
+phase, we do get a large enough quorum to always have a majority of the nodes. N/3+1 nnd 2N/3 + 1 sum up to over $N$ which means there is always at least 
+1 node that both elected the right leader and OK'd the bill from that same leader. If 2 leaders accidentally get elected at the same time due to the under 
+N/2 election quorum, it is always true that the 2nd leader will see the value from at least one of the first leader's electors and thus use that value instead 
+of its own.  This version \textbf{is safe}.
+
+
+
+
+\newpage
+\section{}
+o ensure
+things are working properly Commander Brand and Pilot Cooper ask you to run the
+Chandy-Lamport snapshot algorithm on the ongoing communications between
+your spacecraft, Earth station, and Moon station. But due to a bug, the algorithm
+outputs the following timeline. In the figure, Ni, Ei, and Mi (for different values
+of i) are regular application messages - the label for each message appears next
+to its send event. For a message A, you can use S(A) to denote its send event and
+R(A) to denote its receipt event. Markers are shown as dotted lines.
+Unfortunately, the onboard computer HAL (originally built at UIUC!) tells you
+that there are at least two causality violations in this snapshot. 
+Can you 
+
+\subsection{(1)}
+
+find the two causality violations? 
+
+$N3$ is sent after the original snapshot multicast, but recieved 
+at $E$ before the multicast reponse is received, thus having 
+the reception before the send, which breaks causality. 
+
+$M3$ has the same issue as $N3$. It is sent after the multicast, 
+but received before its response.
+
+
+\subsection{(2)}
+
+Debug what caused those causality violations?
+
+The bug that caused these violations is the disregard 
+of communication channels being FIFO ordered. In the global snapshot 
+algorithm, messages are sent explicitly in FIFO ordering. Without 
+any message delays to enforce FIFO ordering, the causality violations 
+occurred. 
+
+\subsection{(3)}
+
+Fix the causality violations by drawing a new timeline where all conditions
+are obeyed (the new timeline should only fix the root cause of those violations,
+but not change anything else). Note that drawing a line through process snapshot
+points may not always be the cut generated by the algorithm. Please use the
+algorithm and the precise definition.
+
+Because N3 and M3 are the only 2 messages that violate 
+causality, all we need to do is delay those 2 messages to then 
+be able to get a correct global snapshot.
+
+
+\includegraphics[width=20cm, height=10cm]{ CS425Hw3_Snapshot.png }
+
+I think this is the correct way to delay message receptions in 
+FIFO ordering.
+
+
+
+
+
+
+
+
+\newpage
+\section{}
+You decide to solve the k-leader election problem (for a given integer value k), to
+avoid the monopoly of a single leader. It has to satisfy the following two
+conditions:
+
+\begin{itemize}
+    \item
+Safety: For each non-faulty process p, p's elected = a set of k non-faulty
+processes with the lowest ids, OR = NULL.
+    \item
+Liveness: For all runs of election, the run terminates AND for each
+non-faulty process p, p's elected is not NULL.
+\end{itemize}
+
+Modify the Ring election Algorithm described in the lecture to create a
+solution to the k-Leader Election problem. You may make the same assumptions
+as the original algorithm. Analyze your algorithm the same way as in class
+(without failures) for Safety and Liveness. Then comment on/prove how many
+failures your algorithm can tolerate while guaranteeing Safety and Liveness.
+
+The original ring election algorithm works well for a 1-leader election. 
+All we need to do is $k$ different 1-leader elections such that it 
+can't accidentally elect the same leader over and over again. 
+
+\begin{enumerate}
+    \item
+    Run original Ring Election Algorithm and elect a leader $P_1$.
+    \item
+    Have anyone that isn't $P_1$ initiate a new Ring Election
+    (successor), 
+    and $P_1$, whenever it receives a message, just forwards 
+    it without ever doing anything. 
+    
+    This makes $P_1$ functionally not exist in the scope of the 
+    election algorithm and thus the other nodes will elect the 
+    next highest leader $P_2$
+    \item
+    Repeat step 2, excluding all previously elected leaders 
+    until $k$ total leaders have been elected
+\end{enumerate}
+
+This algorithm just runs Ring Election $k$ times, decrementing 
+the size of the election-viable ring by 1 node every new election.
+
+In terms of analysis, because the original Ring Election algorithm 
+guarantees safety and liveness without failures, this algorithm 
+also guarantees safety and liveness without failures, because it 
+is just the original Ring Election Algorithm ran multiple times 
+with some nodes that do less work. 
+
+Assuming no failures, a message will always go all around the ring, 
+and because the leader ID changes until the highest ID is found, 
+the correct leader is eventually picked (safety). Once a leader is 
+picked, the message keeps running around the ring until the election 
+inevitably terminates (liveness), and a new election is initiated 
+until we have $k$ leaders. 
+
+The worst case scenario for an election is $3N-1$ messages because 
+if the initiator is 1 after the leader, then a full loop is done
+to reach the leader ID, then another full loop to disseminate that 
+ID, then a final loop to the leader to tell everyone the election 
+results. 
+
+With the $k$ leader election, the worst case for each election 
+is $3N-1$. Despite the fact that the previously elected leaders don't 
+insert their own ID into the election, they still have to forward the 
+message, so every node's impact on the load of the election is the 
+same whether or not they are a leader. For $k$-leader election, 
+the worst case number of messages is $k(3N-1)$ because the load stays 
+consistent with each new election. I'm sure you can pick new initiator 
+nodes in such a way that the worst case decreases by a tiny amount, 
+but assuming bad luck with initiator picking, $k(3N-1)$ is the worst 
+case load.
+
+The original Ring Election Algorithm uses failure detectors in 
+each node for their predecessor/successor, and we can do the same thing.
+Obviously if all $N$ nodes fail then the election fails, so that is 
+our current upper bound.
+
+If 3 adjacent nodes fail, then the 2 outer node failures are 
+detected, but the center node failure is not detected and thus 
+the algorithm fails. This is one of the biggest issues with 
+node rings.
+
+
+
+
+\newpage
+\section{}
+You talk to Commander Brand
+and Pilot Cooper about this, and they tell you that you're imagining the animals.
+Anyway, back to work… Commander Brand, Pilot Cooper, and you look at the Raft
+state for the 5-node cluster (servers S1, S2, ... S5). The current term is 3, and S1 is
+the leader. Servers S1, S2, and S3 have three log entries whose term numbers are
+1 at log positions 1, 2, and 3. Servers S4 and S5 have two entries whose term
+numbers are 2 at log positions 1 and 2. Is this a valid cluster state in Raft? If yes,
+show the sequence of transitions that lead to this state. If not, describe which
+steps in Raft's algorithm prevent this state from occurring. You can assume that
+the leader periodically sends AppendEntries RPCs, even when no new client
+requests arrive.
+
+\begin{center}
+    S1: [1, 1], [1, 2], [1, 3] \\
+    S2: [1, 1], [1, 2], [1, 3] \\
+    S3: [1, 1], [1, 2], [1, 3] \\
+    S4: [2, 1], [2, 2] \\
+    S5: [2, 1], [2, 2] \\
+\end{center}
+
+This is \textbf{not} a valid cluster state.
+
+In term 1 1, 2, 3 were all committed to S1, S2, S3. that 
+covers the first bit. However, 
+because S4 and S5 did not write anything 
+to their logs, they will never be elected leader over S1, S2, or S3. 
+
+This means that in term 2, because two log entries are written to 
+S4 and S5, they must have also been written to a leader, but they 
+have not been.
+
+The leader election algorithm prevents this state from existing.
+
+
+
+
+
+\newpage
+\section{SKIP}
+% The data
+% center onboard (with hundreds of machines) uses a ring-based DHT (among the
+% machines) with a Chord-like routing algorithm, with each peer maintaining one
+% successor and one predecessor, and Chord finger tables. This system needs to
+% elect a single leader that has the second-lowest DHT ID in the system 
+% (you can assume N is large).
+
+% \subsection{i.}
+% Design an efficient leader election protocol that uses very few messages
+% (each participant initiates O(1) Chord DHT routing requests). The only
+% messages you can use are the Chord DHT end-to-end routing messages
+% (e.g., “route from source node Y to ring ID X”). Can you design the
+% simplest possible election algorithm? The elected leader is exempt from
+% the requirement that each participant initiate O(1) Chord DHT routing
+% requests.
+
+% The good thing about chord routing is that it can find the closest 
+% process with an ID next to a search key. This means finding the lowest 
+% ID in the DHT is easy.
+% \begin{enumerate}
+%     \item
+%     Route from initiator node to source ID 0 (node L for lowest)
+%     \item
+%     Route from node L to its successor (S for Second lowest)
+%     \item
+%     multicast S to every other node in the system (S is the leader).
+% \end{enumerate}
+
+% \subsection{ii.}
+% Briefly argue why your algorithm satisfies safety and liveness if all
+% successor pointers and finger tables are correct and there are no failures
+% during execution (formal proof not needed, but provide clear
+% justification).
+
+% \subsection*{Safety}
+% Because only the initiator node finds the 2nd lowest DHT, there is always 
+% only a single ID that is determined to be a leader, so 1 leader is always 
+% chosen at the end of an election. 
+
+% \subsection*{Liveness}
+% Assuming no failures and accurate finger tables, the routing to ID=0 
+% will always return the value closest to 0. Finding the successor of a node 
+% is also always guaranteed with Chord finger tables. Assuming that these 
+% messages are sent in finite time, then the number of messages sent to 
+% find the leader is always finite assuming no failures.
+
+% \subsection{iii.}
+% What is the completion time and number of messages in your leader
+% election protocol (both asymptotic)? Include both the election phase
+% (identifying the leader) and the notification phase (informing all nodes of
+% the elected leader) in your analysis.
+
+% Routing to ID=0 is an O(1) process, and finding that node's successor 
+% is always only a single message. 
+
+% \subsection{iv.}
+% Briefly discuss what might happen if failures occur during the election
+% run, while finger table entries were not updated to reflect the failures.
+
+
+
+
+
+
+
+\newpage
+\section{}
+A
+Raft cluster has seven servers A-G. A proposed Raft variant uses four votes for
+elections and lets a leader mark a log entry committed once it has been stored on
+three servers. The rest of the algorithm is unchanged. Initially, every log is empty.
+A is elected leader in a term and replicates an entry X at index 1 to A, B, and C,
+and then marks X as committed. Can a different leader be elected later without X
+in its log? If yes, show a concrete sequence of events leading to its election. If not,
+state why Raft prevents a leader without X in its log from being elected. You can
+assume that the leader periodically sends AppendEntries RPCs, even when no
+new client requests arrive.
+
+\textbf{Yes} it is not possible to elect a leader without $X$ in its log. 
+X is the first leader and the end of term one is 
+
+\begin{center}
+    A: [1, X]
+    B: [1, X]
+    C: [1, X]
+    D:
+    E:
+    F:
+    G:
+\end{center}
+
+There are enough empty logs that if any of the empty candidates send 
+their message fast enough, any of $D, E, F, G$ can receive 4
+votes, thus becoming leader. Each of those candidates are 
+at least as up to date as the other empty processes, which is 
+the main checker for Raft election processes. If a server has 
+already voted for a candidate, it won't vote for another one 
+even if it's more qualified. 
+
+\begin{enumerate}
+    \item
+    A is leader, send X to A, B, C
+    \item
+    New Term before AppendEntriesRPC
+    \item
+    F sends its vote request to D, E, G before anyone else
+    \item
+    F gets 4 votes and becomes leader
+\end{enumerate}
+
+
+
+
+
+
+
+
+
+% \newpage
+% \section{}
+% Thankfully, you
+% have access to a terminal, and you quickly figure out that the problem may be
+% with your snapshot algorithm to coordinate the doors. In your snapshot
+% algorithm, for process Pi:
+%  If Pi is the Initiator, Pi process creates special messages called “Marker”
+% messages, and then follows the rest of the algorithm below.
+%  For any process Pi that receives a marker on incoming channel Cki (note that k
+% does not exist for the Initiator)
+% if (this is the first Marker seen by Pi) // always true at Initiator process at the
+% initiation point
+% Pi records its own state first
+% Marks the state of channel Cki as “empty”
+% for j=1 to N except i, k
+% Pi sends out a Marker message on outgoing channel Cij
+% Starts recording the incoming messages on each of the incoming channels
+% at Pi: Cji (for j=1 to N except i, k)
+% else // already seen at least one Marker message
+% Stop recording Cki and mark that channel's state as the sequence of
+% messages that have been received on all channels Cji (where j=1 to N except
+% i) since Pi received its first marker
+%  Terminate when all processes have received (N-1) markers each
+
+% \subsection{i.}
+% Is this algorithm correct? If yes, state the proof. If not, provide a
+% counterexample (draw a timeline).
+
+% \subsection{ii.}
+% How would you fix this algorithm? Try to have a minimal number of fixes.
+% Quick, your oxygen is running out!
+
+% \subsection{iii.}
+% (Optional; no points for this) What will be your first words after you set
+% foot on Saturn? Can you make them more epic than Neil Armstrong’s
+% after stepping on the Moon?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\end{document}
+

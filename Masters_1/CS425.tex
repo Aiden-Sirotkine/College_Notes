@@ -1735,29 +1735,757 @@ bounds are $[t+min2, t+RTT-min1]$ which gives you a range  of
     t + min2 - t - RTT + min1 = (min1+min2 - RTT)/2
 }
 
+\section{Classical Distributed Systems}
+Snapshots, Mulicast, and Paxos
+\subsection{What is Global Snapshot?}
+A global snapshot is a snapshot that encompasses every process in every system no matter their distance. 
+
+An individual state of each process in a system and the individual state of each communication channel in the system. 
+
+The easiest way is to synchronize all clocks, but these are error prone and do not observe the state of communication channels.
+
+Synchronization isn't required- causal ordering is good enough. 
+
+\subsection{Global Snapshot Algorithm (Chandy-Lamport)}
+Record all processes and all communication channels between processes.
+Snapshots should not interfere with nromal processes. GLobal state must be collected in a distributed manner. 
+
+Initiator $P_i$ records its own state and sends out a Marker message on all outgoing channels. 
+
+Marker tells processes to write their own state and start recording incoming channels.
+
+Algorithm terminals when all processes have recorded their own state \textbf{and} received a marker from all incoming channels. 
+
+Global Snapshot algorithm is causally correct.
+
+\subsection{Consistent Cuts}
+a cut is consistent if 
+
+if $A \to B$ are causal, and $B$ is in the cut, then $A$ is in the cut for all $A, B$.
+
+Chandy-Lamport Global Snapshot makes a consistent cut. There's a big proof for it with many words.
+
+\subsection{Safety and Liveness}
+Liveness = Something good will happen eventually. 
+
+In a race, someone will win = Liveness 
+
+All failures will be detected = liveness 
+
+Safety = Something bad will never happen 
+
+a treaty means war will never happen. A non-failed process will never be detected as failed. 
+
+Full liveness and safety cannot be guaranteed ever.
+
+Global State liveness = there exists some causal path between any two global states. 
+
+Global State safety = all global states satisfy the path requirement. 
+
+Stable = once true, always stays true forever. 
+
+Chandy-Lamport can detect stable global properties. 
+
+\subsection{Multicast Ordering}
+Multicast = message to be sent to multiple properties. Cassandra uses multicast as well as basically every distributed system ever. 
+
+FIFO ordering: Multicasts are received in the order they are sent, at all receivers. Process P1 must make sure all its messages M1 are received before all 
+messages M2 are received.
+
+\subsection*{Causal Ordering}
+Multicast send events must obey causality if messages are sent in a causal order.
+
+Causal ordering always obeys FIFO ordering, but FIFO ordering does \textbf{not} imply causal ordering.
+
+A reply to a message should always be seen before the original message.
+
+\subsection*{Total Ordering}
+All receivers receive all multicasts in the same order. 
+
+FIFO-total hybrid and Causal-total hybrid protocols exist because total ordering is receive-based and FIFO/Causal are send based.
+
+\subsection{Implementing Multicast Ordering 1}
+\subsection*{FIFO}
+Each receiver maintains a per-sender sequence number. Keep vector timestamps 
+
+send multicasts by incrementing their sequence number, and if the sequence number sent is the increment at the received state, then receive the multicast, 
+else, buffer it until the intermediary sequence numbers are received.
+
+\subsection*{Total Ordering}
+Use a sequencer with global sequence number. Multicasts are sent to group + sequencer, and whatever order the sequencer gets is the order that it demands from the other nodes. 
+
+\subsection{Causal Ordering}
+Keep vector sequence like FIFO. Buffer multicasts until the messages are perfect increments, \textbf{and} all other previous multicasts have already been received.
+
+\subsection{Reliable Multicast}
+Reliable = All processes receive all multicasts.
+
+When a receiver gets a message, have it send off the same multicast (not efficient).
+
+\subsection{Virtual Synchrony}
+Membership Protocal/Failure Detection + Multicast. 
+
+\subsection*{Views}
+each process has a membership list called a View. updates to the list are view changes. Virtual Synchrony guarantees view changes are delivered in the same order at all processes.
+
+All multicasts deliverd in a given view are delivered in that same view at all processes. If a process does not follow this, it will be forcibly removed.
+
+Delivered multicasts can be ordered with an ordering scheme. 
+
+Gives the appearance of a synchronous network because everything obeys the same ordering. However, virtual synchrony is susceptible to partitioning. Therefore it does not solve any 
+major problems perfectly. 
+
+\subsection{Paxos}
+No vendor advertises 100\% reliability because consensus is impossible to solve. 
+
+All servers need updates in the same order, membership lists to be updated simultaneously, fully multicasted elections, and making sure file read/writes are mutually exclusive.
+
+Consensus = all processes have the same output variable for a function (0 or 1).
+
+Synchronous models have bounds in message delays, so consensus can be solved. Asynchronous models have no bounds to message delays, which means consensus is impossible.
+
+\subsection{Synchronous Consensus}
+Bounds on delays, lock drift, process step time. Processes can still crash.
+
+Assumption that at most $f$ processes can crash. 
+
+Have a bunch of people mutlicast to each other and use the minimum operation. 
+
+There's a proof but I wasn't paying attention. 
+
+\subsection{Asynchronous Consensus (Paxos)}
+Full consensus is impossible because you can't distinguish a failed process from a very very slow process. 
+
+Paxos provides safety and eventual liveness 
+(if things work in the future eventually, then there is a good chance consensus will be reached). 
+Invented by Leslie Lamport. 
+
+Paxos has asynchronous rounds with unique ballot id's. Use timeouts if you get a new round. 
+Every round has 3 processes 
+\begin{itemize}
+    \item
+    elect a leader (election)
+    \item
+    leader proposes value and processes ack (bill)
+    \item
+    leader multicasts final value (law)
+\end{itemize}
+
+election = candidate sends a high ballot id. highest ballot id gets voted for leader. If there are too many failures, just make another election. 
+
+Leader makes a decision
+
+When leader gets a majority of acks, it multicasts the decision. 
+
+Safety is guaranteed because either all the processes select the same result in a round, or the round fails.
+
+eventual liveness means IF liveness then maybe consensus.
+
+\subsection{FLP Proof}
+Fischer, Lynch, and Patterson
+
+Impossibility of consensus
+
+\subsection{Tushar Chandra Interview}
+IBM to Google guy who does distributed systems and cloud computing.
+
+Something about making distributed systems easier to code at the cost of a little bit of compute.
+
+\section{Part 1 Conclusion}
+Intro, Classical precursors, widely used algorithms, other stuff. 
+
+\chapter{Part 2: Classically Distributed Algorithms}
+
+\section{Basic CS Concepts}
+Queues and Stacks. Big O notation. Probabilities. DNS. This is all review.
+
+\section{Leader Election}
+Leader receives all reads and writes. If a leader fails, you need an election to choose a new leader and you need to make sure all nodes know which is the new leader. 
+
+Elections must have safety and liveness. Leaders are usually elected by who has the highest/lowest election value. 
+
+\subsection{Ring Leader Election}
+Elections are sent around the ring and nodes with a higher value replace whatever message they received with their own node. When a node receives itself, it knows who won the election and 
+sends the winner around the node. 
+
+Elections are O(N) because it just loops around the ring of N nodes. 3N-1 is the maximum total amount of messages. If there are multiple initiators, 
+elections can still work if nodes know which initiator sent which election message, so smaller node initiator messages can be dropped. 
+
+If the new leader crashes, the election goes forever. Can be fixed by having a predecessor/successor detect the failure. 
+
+\subsection{Google Chubby and Apache Zookeeper}
+Consensus like elections. Paxos like protocols. Safety and eventual liveness are guaranteed.
+
+\subsection{Chubby}
+Small group of replica servers with 1 as a master. Lease = minimum amount of time that the master is the leader. 
+
+\subsection{Zookeeper}
+Nodes look at ZK file system for highest node and each node writes a higher node. Highest node becomes the leader.
+
+Nodes see successor leader so leaders can be automatically picked if a leader fails (auto-pick its predecessor).
+
+\subsection{Bully Algorithm}
+All processes know each other's id, so if the leader fails, the next-one-up sends a coordinator message while the others send an election message. 
+Worst case election time is $O(N^2)$
+
+\subsection{Raft}
+Election for a sequence of values. Use state machine replication. Something about multiple leaders and a log idk it's 40 goddamn minutes I'm not paying 
+that much attention to that right now. 
+
+Use a copied state machine to have consensus across a sequence 
+of values. 
+
+If a server has a certain log entry at an index, all other servers 
+will have the same entry at the same index. Raft is a consensus 
+algorithm for the log file.
+
+\begin{itemize}
+    \item
+    Elect a leader to drive log consensus.
+    \item
+    Nodes are leaders, 
+    followers, 
+    candidates (temporary state during elections). 
+    \item
+    Only 1 leader per term (election/normal operation)
+    \item
+    Terms are monotically increasing and used to determine obscolete info
+\end{itemize}
+
+\subsection*{The Log}
+Logs consist of entries which consist of an index, command, and term.
+
+Client sends command to leader, leader updates its own log and 
+sends log to followers, followers update 
+their own logs and send an ack to the leader. Once the leader 
+gets a consensus of acks, it runs the command. 
 
 
+\subsection{Mutual Exclusion}
+I think it is where only 1 node can access a critical session at a time. 
+
+Need to guarantee 3 properties for mutual exclusion 
+\begin{itemize}
+    \item
+    Safety
+    \item
+    Liveness
+    \item
+    Ordering
+\end{itemize}
+
+\subsection*{Semaphores}
+S = the number of allowed accessors. 
+
+\subsection{Distributed Mutual Exclusion}
+Central solution uses a queue of access actions. Receive a token once you're at the end of the queue. 
+
+Safety is guaranteed because there is only 1 token. Liveness is guaranteed because the queue is finite. Ordering if FIFO.
+
+Rings can be used to decrease bottlenecks at master node. Delay is now order O(N)
+
+\subsection{Ricart-Agrawala's Algorithm}
+Pairs of processes are connected by a channel and ordered FIFO. Lower waiting time than ring-based. Enter is multicast out with a Lamport timestamp.
+enters are is causal order with node ID breaking ties. Once all nodes have replied to enter multicast, then the node is in the queue.
+
+Safety and Liveness are guaranteed.
+
+\subsection{Maekawa's Algorithm}
+Each process is in a voting set and queues are done with quorums. Nodes can only send 1 vote, and all voting sets overlap, so a node that gets all the 
+votes is guaranteed to be the only winning node. 
+
+Safety is guaranteed, liveness is not.
+
+\section{Concurrency and Replication Control}
+\begin{itemize}
+    \item
+    Concurrency Control: Handle large numbers of clients
+    \item
+    Replication Control: Handles multiple servers
+\end{itemize}
+
+\subsection{RPCs}
+RPC = Remote Procedure Call: Abstraction to allow processes to call functions in other processes.
+Let's you reuse code. 
+
+LPC = Local Procedure Call: Call one function to another functio within the same process. 
+
+in RPC's it's hard to guarantee that a function runs only once after being called.
+
+Idempotent operations are operations that can be repeated multiple times without changing results 
+
+x = func(y) is idempotent because y doesn't change with each func call.
+
+Marshalling, stuff, big fancy algorithm that takes another processes' function and lets a different process use it. 
+
+\subsection{Transactions}
+A series of operations between a client and server where each step is an RPC. Transactions either complete and commit \textbf{all} actions, or 
+abort with no effect.
+
+Actions are ACID: Atomic, Consistent, Isolated, Durable. The RPCs must be able to run concurrently so that ordering does not matter.
+
+\subsection{Serial Equivalence}
+Need to prevent transactions from affecting each other: Letting only individual clients access a process is slow.
+
+Serial Equivalence: Interleave actions such that the interleaved actions yield the exact same results as if the transactions were 1 
+and then the other.
+
+\subsection{Pessimistic Concurrency Concurrency}
+Pessimistic: Prevent transactions from acting on the same object. 
+
+Optimistic: let multiple transactions act on one object and then check later. 
+
+Read-read actions can happen concurrently, but write-reads can't be done concurrently without issues.
+
+\subsection*{Deadlocks}
+If 2 objects are trying to lock an object to write to something at the same time but no one knows who is going first.
+
+\subsection{Optimistic Concurrency Control}
+Improves revenue and latency, but you need to catch issues.
+
+First-cut approach: check for serial equivalence at commit time and abort if not serially equivalent. 
+
+Timestamp ordering: transactions have an ID and use ordering to quickly check serial equivalence.
+
+Eventual Consistency: A form of optimistic concurrency control. Last Write Wins (LWW).
+
+Riak Key-Value store: Use vector clocks. 
+
+\section{Replication}
+\subsection{Replication Control}
+Multiple servers instead of multiple transactions. 
+
+Replication Control is important for fault-tolerance and load-balancing because more replicas can replace failed processes and processes the same commands. 
+
+five nines of availability is 99.999\% 
+
+Replication transparency and consistency is hard.
+
+Active vs passive replication are treating replicas as identical vs having 1 master replica.
+
+\subsection{Two Phase Commit}
+Atomic Commit = Consensus between replicas
+
+one-phase commit: server tells machines to commit and hopes for the best.
+
+Two-phase commit: asks for votes from all replicas, and if any server votes no or doesn't vote within a timeout, it aborts.
+
+Paxos can be used instead of a two-phase commit
+
+\chapter{Emerging Paradigms}
+We aren't going to go super in depth, but enough in depth to be able to do more research if we want. 
+
+\section{Stream Processing in Storm}
+Real-time viewing of data (social media, Google analytics, intrusion detection in datacenters).
+
+MapReduce is batch processing because you need the full process to finish before viewing. 
+
+Apache Storm is used by a bunch of known apps. 
+Tuples, Streams, Spouts, Bolts, Topologies.
+
+Bolts are parallelizable. A Storm Cluster has a master node, a worker node, and a zookeeper.
+
+\subsection{Distributed Graph Processing}
+Regular graph processing uses iterations where you slowly get through every node in the graph. 
+
+MapReduce/Hadoop does not work well for graph processing. 
+
+\subsection*{Bulk Synchronous Parallel Model}
+Think like a vertex.
+
+Pregel System by Google also does distributed graph processing. 
+
+Finds neighbors, then computes neighbors, then scatters nodes. 
+
+\subsection{The Structure of Networks}
+small networks have short path lengths and large clustering coefficients. 
+
+\subsection{Scheduling}
+Single processor scheduling can just use something simple (FIFO, Shortest Task First (STF), etc.).
+
+\subsection{Hadoop Scheduling}
+
+Hadoop Capacity Scheduler and Hadoop Fair Scheduler 
+
+\subsection{Dominant Resource Fair Scheduling}
+Scheduling large numbers of jobs in a cluster where each job is resource intensive in a specific way. 
+
+DRF ensures that job 1's \% of RAM = job 2's \% of CPU.
+
+\subsection{Machine Learning}
+Train a model to let it perform inference.
+
+I've taken a whole machine learning class I don't want to pay attention.
+
+\subsection{Apache Spark}
+Spinoff of MapReduce with graph processing.
+
+\section{Classical Systems}
+Distributed File Systems (NFS, AFS), Distributed Shared Memory, Sensor Networks. 
+
+\subsection{File System Abstraction}
+Files have a header and data blocks. Files are in directories that you can open and close. 
+You have read, write, seek, link, unlink, stat (get header). You know how computers read files from work. 
+
+Distributed file systems should be transparent (files are accessed the same as if they were local) to make location invisible. 
+Support concurrent clients. Replication for fault tolerance. 
+
+Security is important (permissions). Access control lists and Capability lists are both used to authorize users.
+
+A vanilla DFS needs a flat file service and a directory service.
+
+\subsection{NFS and AFS}
+Network File System: Sun Microsystems. It has a virtual file system module.
+
+AFS is Andrew File System (Andrew Carnegie of CMU). Client service = Venus service and Server system = vice service.
+
+\subsection{Distributed Shared Memory}
+If a page is mapped in local memory, great, but if not, fancy software is run to get it from a DFS. Writes are exclusive, but reads can be shared. 
+
+Use "Invalidate" to determine who can read/write to a page. Update is another way to read/write files. 
+
+DSM can be implemented with many different types
+
+\subsection{Sensor Networks}
+Sensors have been around forever and they are only getting smaller and better. Sensor motes are uh something.
+
+You use tiny OS and the micropython version of C. 
+
+\subsection{Brighten Godfrey}
+Software Defined Network guy.
+
+Data interface, way to centralize data, and abstractions.  
+
+\chapter{Real-Life Behaviors}
+\section{Security}
+\subsection{Basic Security Concepts}
+\begin{itemize}
+\item
+Leakage: Someone sees data they shouldn't
+\item
+Tampering: Someone changes data 
+\item
+Vandalism: Someone messes with a system without necessarily gaining anything (DDOS).
+\end{itemize}
+
+These can be deterred with 
+\begin{itemize}
+    \item
+    Confidentiality
+    \item
+    Integrity
+    \item
+    Availability
+\end{itemize}
+
+These can be done with the Golden A's 
+\begin{itemize}
+    \item
+    Authentication
+    \item
+    Authorization
+    \item
+    Auditing
+\end{itemize}
+
+The systems needs to be just as fast with the mechanisms as without (low overhead). 
+
+\subsection{Basic Cyrptography Concepts}
+Principal: Processes that carry out actions on behalf of the user. 
+
+Key: series of bytes assigned to a user to lock/unlock messages. 
+
+Two cryptography systems: Symmetric and Asymmetric. There's also public/private key cryptography. 
+
+\subsection{Implementing Cryptography}
+Direct/Indirect Authentication. Direct Authentication can be subject to replay attacks. 
+
+Digital signatures are sent with a user's private key. They can decrypt with the public key to see that 
+it was signed by the right user. 
+
+Digital Certificate: similar to digital signature 
+
+Authorication uses Access Control Matrices or control lists or capability lists.
+
+\section{Disasters/Outages}
+Power outage, overheating, human error, fires, DOS attacks. Human error causes 70\% of all outages (lmao). 
+
+\subsection{2021 AWS outage}
+an operator changes primary network traffic to a much smaller secondary network, which dropped a bajillion packages.
+Effects then cascade down because backups all started failing. Ballooned outage due to cascading failures.
+
+\subsection{2010 Facebook outage}
+Someone made an invalid change to a persistent copy of a value. Every single cache server saw the value and tried to fix it. 100Ks's of queries 
+at the same time. FB had to be entirety turned off and on to stop the traffic from the caches.
+
+Fix: new config system design. If a process can't access a resource, back off instead of trying aggressively. 
+
+\subsection{The Planet Outage (2008)}
+4th largest web hosting company. Explosion in H1 Houston Datacenter. transformer short-circuit exploded battery acid fumes.
+
+servers should be backed-up across data centers and across businesses.
+
+\subsection{Wrap up}
+Outages are inevitable. Shit happens. Transparency increases customer confidence. 
+
+\subsection{Paul Kwiat Interview}
+Quantum computing is pretty freaky.
+
+\chapter{COURSERA FINAL}
+\begin{itemize}
+\item
+Question 1: Google Chubby master lease is the amount of time 
+that a leader can stay a leader before checking if another 
+election needs to happen. 
+\item
+Question 2: Acid is atomicity, consistency, isolation, durability. 
+and Isolation is that concurrent events produce the same result as 
+if they were sequential.
+\item
+Bolts are processes that take in a stream and output a stream 
+and they are code. 
+\item
+Gather-Apply-Scatter is self-explanatory.
+\item
+file systems create a file with a reference value 1, and then 
+hard-links increase it by one, and deleting hard links decrease 
+it by 1.
+\item
+extended ring to random graph = path length decreases quickly 
+and clustering coefficient decrease less quickly.
+\item
+Security is Confidentiality, Integrity, and Availability.
+\item
+Encryption is not any of the 3 above. It protects confidentiality.
+\item
+Digital dignatures are encrypted with a private key to then be 
+decrypted with the public key.
+\item
+Zookeeper uses a version of paxos, but not paxos itself. 
+\item
+P2 detects the failure, sends election to 8 nodes (3-10)
+P3 sends 7 msgs 
+6
+5
+4
+3
+2
+P9 sends 1 message to P10 
+8+7+6+5+4+3+2+1 = 36 is the number of election messages
+36 OK messages back to each coordinator = 72 
+8 messages from the leader to the others 
+
+The number of OK messages is s
+
+8 messages sent from leader to smaller messages
+\item
+$ 3 \to 5 \to 2 \to 4 \to 15$ bam leader 4 messages 
+$ 15 \to 15$ 6 messages 
+$ 15 \to 15$ 6 messages confirmation yea that's 16
+\item
+Ricart agravala has lowest timestamp enter critical section, with 
+lower ID being tiebreaker
+\item
+Sequential commits are fine
+\item
+Sequential commits are fine
+\item
+$1 - 0.05^4 = 0.99999$
+\item
+The two timestamps are concurrent because $ 33 < 42$ but $55 > 32$
+\item
+$U2$ has the latest timestamp and thus is the last commit
+\item
+Two-phase commit means saves are changed in the log before YES is 
+replied and thus can be rebooted after a crash
+\item
+No deadlock because id A can always kick out id B no matter what 
+\item
+in a read-write lock, write locks can't be held at the same time, and locks 
+can be upgraded from read to write. read locks are fine, and write 
+locks on different blocks are fine.
+\item
+DOUBLE CHECK
+Big endian is largest at end, little endian is smallest at end.
+most significant byte at lowest memory address is big endian
+\item
+if current time - last validated time < 10 just use the cache even 
+if an update happened
+\item
+Read requests don't require a lock, so it just grabs it and reads
+\item
+DOUBLE CHECK
+update approaches are good for small files
+\item
+This one is stupid
+\item
+small world graphs are right in the middle. Large clustering and 
+small paths
+\item
+caching the whole file is better when you're reading and not writing 
+and files are small
+\item
+public key can only be decrypted with a private key
+\item
+\end{itemize}
+
+\chapter{REAL FINAL CHEAT SHEET}
+
+\section{PRE MIDTERM}
+This will be heavily abridged because frankly I don't give a shit
+\begin{itemize}
+    \item
+    Introduction and basic CS
+    \item
+    Introduction to Clouds, MapReduce
+    \item
+    Gossip, membership, grids
+    \item
+    P2P systems
+    \item
+    key-value stores, time, and ordering
+\end{itemize}
+Im sure in those are some important things but I did pretty damn 
+well on midterm 1.
+
+\chapter{POST MIDTERM}
+\section{Classical Distributed Algorithms}
+\begin{itemize}
+    \item
+    Global snapshot
+    \item
+    Consistent cuts
+    \item
+    Safety and liveness
+    \item
+    Multicast ordering
+    \item
+    Implementing multicast ordering
+    \item
+    Reliable multicast
+    \item
+    virtual synchrony
+    \item
+    Paxos
+    \item
+    The consensus problem
+    \item
+    Consensus in synchronous systems
+    \item
+    paxos, simply 
+    \item
+    FLP proof (this better not be on the exam)
+    \item
+    Tushar Chandra interview
+\end{itemize}
+
+\section{Classical Distributed Algos 2}
+
+\begin{itemize}
+    \item
+    The election problem
+    \item
+    ring leader election
+    \item
+    election in chubby and zookeeper
+    \item
+    bully algorithm
+    \item
+    raft (REVIEW THIS ONE)
+    \item
+    Mutual exclusion
+    \item
+    distributed mutual exclusion
+    \item
+    Ricard-Agrawala's algorithm (REVIEW)
+    \item
+    Maekawa's algorithm
+\end{itemize}
+
+\section{Concurrency and Replication Control}
+
+\begin{itemize}
+    \item
+    RPCs
+    \item
+    Transactions
+    \item
+    Serial Equivalence
+    \item
+    Pessimistic Concurrency
+    \item
+    Optimistic Concurrency Control
+    \item
+    Replication
+    \item
+    Two-phase commit
+\end{itemize}
 
 
+\section{Emerging Paradigms}
 
+\begin{itemize}
+    \item
+    Stream processing in Storm
+    \item
+    Distributed Graph Processing
+    \item
+    Structure of networks (clustering coefficient and path length)
+    \item
+    Scheduling 
+    \item
+    Single-processor scheduling 
+    \item
+    Hadoop scheduling
+    \item
+    Dominant resource-fair scheduling
+    \item
+    Machine Learning
+    \item
+    Apache spark
+\end{itemize}
 
+\section{Classical Systems}
 
+\begin{itemize}
+    \item
+    File system abstraction
+    \item
+    NFS and AFS
+    \item
+    Distributed shared memory
+    \item
+    Sensors and their networks
+    \item
+    Brighten Godfrey interview
+\end{itemize}
 
+\section{Real Life Behaviors}
 
-
-
-
-
-
-
-
-
-
-
-
+\begin{itemize}
+    \item
+    Basic Security Concepts
+    \item
+    Basic cryptography concepts
+    \item
+    Implementing Mechanism using cryptography
+    \item
+    Datacenter outage studies
+    \item
+    What causes distasters (people lol)
+    \item
+    AWS outage
+    \item
+    FB outage
+    \item
+    The Planet outage
+    \item
+    Kwiat interview
+\end{itemize}
 
 
 
 
 \end{document}
+
 
